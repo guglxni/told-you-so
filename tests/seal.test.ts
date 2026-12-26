@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import * as tl from "tlock-js";
-import { sealCall, openCall, openingRound, QUICKNET, envelopeRoot, heldBeacon, encodeCall, type Call } from "../shared/seal";
+import { sealCall, openCall, openingRound, QUICKNET, envelopeRoot, heldBeacon, type Call } from "../shared/seal";
 import { fetchBeacon } from "drand-client";
 // real quicknet beacon, read from api.drand.sh on 25 Dec 2026
 const beacon = { round: 35142070, randomness: "0ad18551c9c25f75a57dbbec9bd979382a5ed322dbb806aabf226058703e50b8", signature: "8af3af3727902baaf9fc2b363171e59d3232f3aa3ba9861c5c2b2f77083b69592ef6fab0101253928aec95e6582109fc" };
@@ -41,11 +41,18 @@ test("opening round is never early", () => {
   expect(tl.roundTime(QUICKNET, openingRound(t + 1))).toBeGreaterThanOrEqual(t + 1);
 });
 test("root is order independent and covers terms", () => {
-  const a = [{ seatId: "b", commitment: "2" }, { seatId: "a", commitment: "1" }];
+  const a = [{ seatId: "b", name: "Ben", commitment: "2" }, { seatId: "a", name: "Asha", commitment: "1" }];
   expect(envelopeRoot(["q"], a)).toBe(envelopeRoot(["q"], [...a].reverse()));
   expect(envelopeRoot(["q"], a)).not.toBe(envelopeRoot(["q2"], a));
+  expect(envelopeRoot(["q"], a)).not.toBe(envelopeRoot(["q"], [{ ...a[0], name: "Asha" }, { ...a[1], name: "Ben" }])); // names can't be swapped
 });
 test("speed", async () => {
   const t0 = performance.now(); const s = await sealCall(call, beacon.round); const t1 = performance.now();
   await openCall(s.sealed, s.commitment, beacon); console.log("seal ms", Math.round(t1 - t0), "open ms", Math.round(performance.now() - t1));
+});
+test("a phone whose clock is slow still opens", async () => {
+  const s = await sealCall(call, beacon.round);
+  const now = Date.now;
+  Date.now = () => 1692803367000 + (beacon.round - 1) * 3000 - 60_000;
+  try { expect((await openCall(s.sealed, s.commitment, beacon)).answer).toBe("yes"); } finally { Date.now = now; }
 });

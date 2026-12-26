@@ -1,7 +1,8 @@
 import { Buffer } from "buffer";
 import { timelockEncrypt, timelockDecrypt, roundAt, roundTime, type ChainClient, type ChainInfo } from "tlock-js";
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+import { utf8ToBytes } from "@noble/hashes/utils.js";
+import { fingerprint } from "./hash";
+export { fingerprint };
 
 /** drand quicknet, pinned. A new round every 3 seconds. */
 export const QUICKNET: ChainInfo = {
@@ -21,7 +22,7 @@ export type Call = {
   envelopeId: string;
   seatId: string;
   answer: string;      // "yes", "42", or an option key
-  confidence: number;  // 50 to 100
+  confidence: number;  // whole percent, from lowestConfidence(k) to 100
   because: string;
   nonce: string;       // 32 random bytes, hex
   audioKey?: string;   // AES-GCM key for the sealed voice note
@@ -35,6 +36,9 @@ export function openingRound(opensAt: number): number {
   return roundTime(QUICKNET, r) >= opensAt ? r : r + 1;
 }
 
+/** The second that round is published, in milliseconds. */
+export const openingTime = (round: number) => roundTime(QUICKNET, round);
+
 /** A client that answers only with one beacon we already hold. No network. */
 export function heldBeacon(beacon?: Beacon): ChainClient {
   return {
@@ -44,7 +48,9 @@ export function heldBeacon(beacon?: Beacon): ChainClient {
       if (!beacon || beacon.round !== round) throw new Error("This envelope is still sealed.");
       return beacon;
     },
-    chain: () => ({ baseUrl: "", info: async () => QUICKNET }),
+    // tlock-js refuses to open when the phone's own clock is slow. The signature is the real proof that
+    // the time has come, so give it a chain that began long ago.
+    chain: () => ({ baseUrl: "", info: async () => ({ ...QUICKNET, genesis_time: 0 }) }),
   } as unknown as ChainClient;
 }
 
@@ -56,9 +62,11 @@ export function encodeCall(call: Call): string {
   return body + " ".repeat(PAD_TO - size);
 }
 
-export const fingerprint = (text: string) => bytesToHex(sha256(utf8ToBytes(text)));
+/** tlock-js looks for its random numbers on `window`, which workers and Convex don't have. Same source, other name. */
+const lendCrypto = () => { (globalThis as { window?: unknown }).window ??= { crypto: globalThis.crypto }; };
 
 export async function sealCall(call: Call, round: number) {
+  lendCrypto();
   const plain = encodeCall(call);
   const sealed = await timelockEncrypt(round, Buffer.from(plain, "utf8"), heldBeacon());
   return { sealed, commitment: fingerprint(plain) };
@@ -71,8 +79,8 @@ export async function openCall(sealed: string, commitment: string, beacon: Beaco
   return { v, envelopeId, seatId, answer, confidence, because, nonce, audioKey: audioKey ?? undefined };
 }
 
-/** One hash over the question, its settling rule and every seal, in a fixed order. */
-export function envelopeRoot(terms: unknown[], seals: { seatId: string; commitment: string }[]) {
-  const rows = [...seals].sort((a, b) => (a.seatId < b.seatId ? -1 : 1)).map((s) => [s.seatId, s.commitment]);
-  return fingerprint(JSON.stringify([terms, rows]));
+/** One hash over the terms and every seal with its owner's name, in a fixed order. */
+export function envelopeRoot(terms: unknown[], seals: { seatId: string; name: string; commitment: string }[]) {
+  const rows = [...seals].sort((a, b) => (a.seatId < b.seatId ? -1 : 1)).map((s) => [s.seatId, s.name, s.commitment]);
+  return fingerprint(JSON.stringify(["told-you-so/v1", terms, rows]));
 }

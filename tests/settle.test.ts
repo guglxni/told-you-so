@@ -2,16 +2,16 @@ import { expect, test } from "vitest";
 import { checkReading, decide, score } from "../shared/settle";
 const r = (reader: string, value: string) => ({ reader, value, quote: "x" });
 test("one reader never settles, two that agree do, two that differ go to friends", () => {
-  expect(decide({ how: "web", readings: [r("firecrawl", "Yes")], votes: [], seats: 4 }).state).toBe("waiting");
-  expect(decide({ how: "web", readings: [r("firecrawl", "Yes"), r("firecrawl", "yes")], votes: [], seats: 4 }).state).toBe("waiting");
-  expect(decide({ how: "web", readings: [r("firecrawl", "Yes"), r("anchor", "yes ")], votes: [], seats: 4 })).toMatchObject({ state: "settled", answer: "yes" });
-  expect(decide({ how: "web", readings: [r("firecrawl", "yes"), r("anchor", "no")], votes: [], seats: 4 }).state).toBe("waiting");
+  expect(decide({ kind: "yesno", how: "web", readings: [r("firecrawl", "Yes")], votes: [], voters: 4 }).state).toBe("waiting");
+  expect(decide({ kind: "yesno", how: "web", readings: [r("firecrawl", "Yes"), r("firecrawl", "yes")], votes: [], voters: 4 }).state).toBe("waiting");
+  expect(decide({ kind: "yesno", how: "web", readings: [r("firecrawl", "Yes"), r("anchor", "yes ")], votes: [], voters: 4 })).toMatchObject({ state: "settled", answer: "yes" });
+  expect(decide({ kind: "yesno", how: "web", readings: [r("firecrawl", "yes"), r("anchor", "no")], votes: [], voters: 4 }).state).toBe("waiting");
 });
 test("friends can overrule, a tie can't, and can't-tell voids it", () => {
   const readings = [r("firecrawl", "yes"), r("anchor", "yes")];
-  expect(decide({ how: "web", readings, votes: ["no", "no", "no"], seats: 4 })).toMatchObject({ answer: "no" });
-  expect(decide({ how: "friends", readings: [], votes: ["no", "no"], seats: 4 }).state).toBe("waiting");
-  expect(decide({ how: "friends", readings: [], votes: ["cant_tell", "cant_tell", "yes"], seats: 3 }).state).toBe("no_call");
+  expect(decide({ kind: "yesno", how: "web", readings, votes: ["no", "no", "no"], voters: 4 })).toMatchObject({ answer: "no" });
+  expect(decide({ kind: "yesno", how: "friends", readings: [], votes: ["no", "no"], voters: 4 }).state).toBe("waiting");
+  expect(decide({ kind: "yesno", how: "friends", readings: [], votes: ["cant_tell", "cant_tell", "yes"], voters: 3 }).state).toBe("no_call");
 });
 test("quotes are checked in code", () => {
   const page = "Final score:  India 312\nAustralia 298. Stars 11,204";
@@ -30,4 +30,20 @@ test("scores", () => {
   expect(s.has("d")).toBe(false);
   const n = score("number", "100", [{ seatId: "a", ok: true, answer: "90" }, { seatId: "b", ok: true, answer: "105" }, { seatId: "c", ok: true, answer: "lots" }]);
   expect(n.get("b")).toEqual({ points: 100, toldYouSo: true }); expect(n.get("c")!.points).toBe(0);
+});
+
+import { cleanAnswer, plainText } from "../shared/settle";
+test("answers get one spelling, and nothing else passes", () => {
+  expect(cleanAnswer({ kind: "yesno" }, " YES ")).toBe("yes");
+  expect(cleanAnswer({ kind: "yesno" }, "yeah")).toBeNull();
+  expect(cleanAnswer({ kind: "choice", options: ["Fern", "Dune"] }, "fern")).toBe("Fern");
+  expect(cleanAnswer({ kind: "number" }, "1,234,567")).toBe("1234567");
+  expect(cleanAnswer({ kind: "number" }, "42.0")).toBe("42");
+  expect(cleanAnswer({ kind: "number" }, "1,2")).toBeNull();
+  expect(cleanAnswer({ kind: "number" }, "NaN")).toBeNull();
+});
+test("a quote is compared with what a person sees, not with markdown", () => {
+  const page = plainText("## Result\n\n| **India** | [1,234](https://x.y/z) runs |\n![pic](https://x.y/p.png)");
+  expect(checkReading(page, "1,234", plainText("India | 1,234 runs"))).toBeNull();
+  expect(checkReading(page, "1,235", "India 1,234 runs")).toMatch(/not in the quote/);
 });

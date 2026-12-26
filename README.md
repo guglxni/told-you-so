@@ -1,19 +1,112 @@
-# Told You So: tested core
+# Told You So
 
-The part of the app that has to be right, with tests. Not a finished app: no screens, no partner calls.
+[![CI](https://github.com/guglxni/told-you-so/actions/workflows/ci.yml/badge.svg)](https://github.com/guglxni/told-you-so/actions/workflows/ci.yml) [![MIT licence](https://img.shields.io/badge/licence-MIT-2338c9)](LICENSE)
 
-- `shared/seal.ts`: seal and open a call with drand timelock encryption, the fingerprint, the envelope root
-- `shared/settle.ts`: check a reading's quote, decide the answer, score
-- `convex/`: schema, sealing, locking, opening, settling
-- `runners/race.py`: the practice race that Daytona and Instabox both run
-- `tests/`: 16 tests, using a real drand quicknet beacon
+**Everyone calls it. Nobody can peek, including us. It opens everywhere at once.**
 
-    npm install
-    npm test
-    npm run typecheck
+Friends argue about what will happen, and afterwards everybody "knew it". Told You So takes each person's call in secret, opens them all at the chosen second on every screen, finds out who was right, and keeps the record.
 
-Checked on 26 December 2026 with Convex's test library. It has not run on a real Convex deployment.
-`convex/_generated` is the test copy: `npx convex dev` replaces it.
-`npm test` needs `python3` for the race test.
+![Five opened envelopes with each friend's call, above a marble race under way](docs/shots/opening.png)
 
-MIT licence.
+**Live:** not deployed yet. Once it is, press **Try it in a minute**: seal a call on a marble race, and half a minute later it opens. No account, nothing to install.
+
+Built for [Build Break](https://buildbreak.sh) on Convex.
+
+## How it works
+
+1. You seal your call in your own browser, locked to a key that does not exist yet. Convex gets the locked text and its fingerprint, never the call.
+2. The key is a signature that [drand](https://drand.love), a public randomness service run by many independent organisations, publishes at the opening second.
+3. At closing, one fingerprint is fixed over the question, the rule, the times, the names and every seal.
+4. At opening, Convex checks drand's signature and stores it in one transaction. Every open screen gets it in the same update and opens the seals itself.
+5. Readers bring evidence, plain code decides, and more than half of the friends who sealed can overrule it.
+
+Points reward being right and being honest about how sure you were: saying 90% and being wrong costs more than saying 60% and being wrong.
+
+## What the proof covers
+
+| Claim | True? | Why |
+|---|---|---|
+| We can't read a call early | Yes, if drand is honest | The server never holds the call or the key |
+| Nobody can change a call, the question or the rule after closing | Yes, once you have seen the fingerprint | It would stop matching. Your browser notes it while the envelope is locked and compares it later |
+| We can't drop a call before closing | **No** | Check that your envelope shows as sealed |
+| It proves who typed the call | **No** | It proves which seat link was used |
+| It can't fail | **No** | Enough drand operators acting together could open early. If drand stopped, the seals might never open |
+| It protects you from a tampered page | **No** | We serve the page. The check below runs without it |
+
+Check any opened envelope without the app:
+
+```bash
+npm run check -- "https://<deployment>.convex.site/api/proof?id=<envelope>"
+```
+
+## Who decides
+
+- **Friends:** more than half of those who sealed must agree.
+- **A web page:** Firecrawl reads the page and points at a line. Code checks that the line is on the page and that the answer is in the line. That is one reader, so the friends still confirm.
+- **The marble race:** two separate machines run [`runners/race.py`](runners/race.py) with drand's key as the seed. If both print the same winner, it is settled. When a machine has no key, Convex runs the same race in its place and the screen says so; with neither machine, the friends confirm.
+
+No model ever sets an answer. Only [`convex/settling.ts`](convex/settling.ts) does. House players and people who join late never vote.
+
+## Built with
+
+Convex does most of the work: live queries, transactions, scheduled functions, a cron, actions, an HTTP endpoint and file storage, plus the static hosting, presence and rate limiter components. The whole site is served from Convex.
+
+Each partner switches on when its key is set. The app works with all of them off.
+
+| Partner | Its job | Where | Run against the real service? |
+|---|---|---|---|
+| Daytona | First machine for the race, a throwaway one | [`convex/machines.ts`](convex/machines.ts) | Not yet |
+| Instabox | Second machine for the race | [`convex/machines.ts`](convex/machines.ts) | Not yet |
+| Firecrawl | Reads the page that settles a question, with quote and picture | [`convex/pages.ts`](convex/pages.ts) | Not yet |
+| Sentry | Late openings, browser errors, how late each screen opened. Never questions, names or calls | [`convex/crons.ts`](convex/crons.ts), [`src/sentry.ts`](src/sentry.ts) | Not yet |
+
+Open source it stands on: [tlock-js](https://github.com/drand/tlock-js) and [drand-client](https://github.com/drand/drand-client) for the sealing, React, Vite, noble-hashes, html-to-image, qrcode.react, Vitest, convex-test and Playwright. Fonts are Besley, Schibsted Grotesk and DM Mono, all under the SIL Open Font License.
+
+## What was tested
+
+On 26 December 2026, on Convex's own open source backend running locally, not yet on Convex Cloud:
+
+- 37 unit tests, using real drand signatures.
+- One full run in two separate browsers against the site as Convex serves it: both sealed, neither call left its browser in readable form, both opened within a tenth of a second of each other, the race settled, and changing one letter broke the check. Both browsers were on one computer. That computer could not reach drand, so a stand-in relay passed on drand's real signature a few seconds late.
+- The four partners against stand-in servers written from their packages' source. The race program really ran twice and both outputs matched.
+- Not tested yet: a real phone, real partner accounts, drand fetched straight from Convex.
+
+## Run it
+
+Node 22 or newer. `npm test` also needs `python3`.
+
+```bash
+git clone https://github.com/guglxni/told-you-so.git && cd told-you-so
+npm install
+npx convex dev --once   # signs you in and makes a project; the first push stops and asks for two keys
+npm run keys            # writes "off" for those two, so nothing is needed to play
+npx convex dev --once   # now it goes through
+npm run dev             # the site; keep `npx convex dev` open in another terminal while you edit convex/
+```
+
+Turn a partner on. Leave the value out and it asks for it, so the key stays out of your shell history:
+
+```bash
+npx convex env set FIRECRAWL_API_KEY
+npx convex env set DAYTONA_API_KEY
+npx convex env set INSTABOX_API_KEY
+npx convex env set SENTRY_DSN
+```
+
+Go live:
+
+```bash
+npm run keys -- --prod   # once
+npm run deploy           # backend and site
+npm run sample           # fills the sample room, once
+```
+
+Test it: `npm test`, `npm run typecheck`, and `BASE_URL=https://<deployment>.convex.site npm run e2e` for the two-browser run (`npx playwright install chromium` first).
+
+Start with [`docs/INDEX.md`](docs/INDEX.md) for the design, the maths and the decisions. To change something, read [CONTRIBUTING](CONTRIBUTING.md). To report a way round the seal, read [SECURITY](SECURITY.md).
+
+## Where it came from
+
+The code that seals, settles and scores began as a small tested prototype on 25 December 2026, before this repo existed. Eleven faults in it were then found and fixed here, each with a test. Everything else was built from 26 December.
+
+[MIT licence](LICENSE).
