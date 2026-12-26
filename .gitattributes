@@ -1,0 +1,6 @@
+* text=auto eol=lf
+convex/_generated/** linguist-generated
+package-lock.json linguist-generated
+shared/runners.ts linguist-generated
+*.png binary
+*.woff2 binary

@@ -1,0 +1,10 @@
+import { queryGeneric, mutationGeneric, actionGeneric, internalMutationGeneric, internalActionGeneric, internalQueryGeneric, type QueryBuilder, type MutationBuilder, type ActionBuilder, type GenericMutationCtx, type GenericQueryCtx } from "convex/server";
+import type { DataModel } from "./dataModel";
+export const query: QueryBuilder<DataModel, "public"> = queryGeneric;
+export const internalQuery: QueryBuilder<DataModel, "internal"> = internalQueryGeneric;
+export const mutation: MutationBuilder<DataModel, "public"> = mutationGeneric;
+export const internalMutation: MutationBuilder<DataModel, "internal"> = internalMutationGeneric;
+export const action: ActionBuilder<DataModel, "public"> = actionGeneric;
+export const internalAction: ActionBuilder<DataModel, "internal"> = internalActionGeneric;
+export type MutationCtx = GenericMutationCtx<DataModel>;
+export type QueryCtx = GenericQueryCtx<DataModel>;
