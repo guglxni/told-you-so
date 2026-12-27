@@ -127,7 +127,7 @@ Average points, number of calls, stamps. Release 2 ranks people only after 5 cal
 
 Open to anyone, read only, already full: two questions settled by the friends, one race, and one envelope sealed until December 2027.
 
-The friends are made up, and the room says so. The seals, the key and the scores are real, because `showroom.fill` takes them through the same steps as any room. In release 2, add a room of real New Year calls from people who agreed to it.
+The friends are made up, and the room says so. The seals, the key and the scores are real, because `practice.fill` takes them through the same steps as any room. In release 2, add a room of real New Year calls from people who agreed to it.
 
 ## Out of scope
 

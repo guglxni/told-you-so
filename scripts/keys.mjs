@@ -1,4 +1,4 @@
-// Convex will not deploy until FIRECRAWL_API_KEY and INSTABOX_API_KEY have some value.
+// Convex will not deploy until FIRECRAWL_API_KEY, INSTABOX_API_KEY and WORKOS_CLIENT_ID have some value.
 // This fills in "off" where nothing is set yet, and never touches or prints a key that is there.
 //   npm run keys            your dev deployment
 //   npm run keys -- --prod  the live one
@@ -12,8 +12,8 @@ const listed = convex("list", "--include-values");
 if (listed.status !== 0) { console.error(listed.stderr); process.exit(1); }
 const values = new Map(listed.stdout.split("\n").map((l) => l.match(/^([A-Z][A-Z0-9_]*)(?:=(.*))?$/)).filter(Boolean).map((m) => [m[1], m[2] ?? "?"]));
 
-for (const name of ["FIRECRAWL_API_KEY", "INSTABOX_API_KEY", "DAYTONA_API_KEY", "SENTRY_DSN"]) {
-  if (!values.has(name) && /FIRECRAWL|INSTABOX/.test(name)) {
+for (const name of ["FIRECRAWL_API_KEY", "INSTABOX_API_KEY", "DAYTONA_API_KEY", "SENTRY_DSN", "ASSEMBLYAI_API_KEY", "WORKOS_CLIENT_ID"]) {
+  if (!values.has(name) && /FIRECRAWL|INSTABOX|WORKOS/.test(name)) {
     const done = convex("set", name, "off");
     if (done.status !== 0) { console.error(done.stderr); process.exit(1); }
   }

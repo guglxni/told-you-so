@@ -13,9 +13,9 @@ const daytona = new Daytona(components.daytona);
 const instabox = new Instabox(components.instabox);
 const BOX = { ownerId: "told-you-so", key: "race" }; // the free plan has one machine, so races share it
 
-/** The same key returns the same throwaway machine, so warming up at closing makes the opening fast. */
+/** A throwaway machine: it stops after five idle minutes, and stopping deletes it. */
 const freshSandbox = (ctx: ActionCtx, id: Id<"envelopes">) =>
-  daytona.createSandbox(ctx, { persistent: false, lifetimeSeconds: 900, idempotencyKey: `race-${id}` });
+  daytona.createSandbox(ctx, { userKey: `race-${id}`, autoStopInterval: 5, autoDeleteInterval: 0 });
 
 async function readyBox(ctx: ActionCtx) {
   let box = await instabox.create(ctx, { ...BOX, options: { autoSuspendAfterSeconds: 600 } });
@@ -55,12 +55,13 @@ export const race = internalAction({
     };
     const jobs: Promise<void>[] = [];
     if (keys.daytona) jobs.push(save("daytona", async () => {
-      const { sandboxId } = await freshSandbox(ctx, id);
-      await daytona.writeFile(ctx, { sandboxId, path: "/root/race.py", content: program });
-      const r = await daytona.run(ctx, { sandboxId, command: "python3 /root/race.py", envs: { BEACON }, timeoutSeconds: 30 });
-      await daytona.deleteSandbox(ctx, { sandboxId });
-      if (r.exitCode !== 0) throw new Error(r.stderr || `It stopped with code ${r.exitCode}.`);
-      return r.stdout;
+      const [warm] = await daytona.listSandboxes(ctx, { userKey: `race-${id}`, state: "started", limit: 1 }); // made at closing
+      const { sandboxId } = warm ?? await freshSandbox(ctx, id);
+      await daytona.writeFile(ctx, { sandboxId, path: "/home/daytona/race.py", content: program });
+      const r = await daytona.run(ctx, { sandboxId, command: "python3 /home/daytona/race.py", envs: { BEACON }, timeoutSeconds: 30 });
+      await daytona.deleteSandbox(ctx, { sandboxId }).catch(() => {}); // it deletes itself soon anyway
+      if (r.exitCode !== 0) throw new Error(r.result || `It stopped with code ${r.exitCode}.`);
+      return r.result;
     }));
     if (keys.instabox) jobs.push(save("instabox", async () => {
       await readyBox(ctx);

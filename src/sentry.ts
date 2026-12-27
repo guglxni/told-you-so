@@ -8,7 +8,7 @@ export async function startSentry(dsn: string) {
   if (sdk) return;
   sdk = await import("@sentry/react");
   sdk.init({
-    dsn, tracesSampleRate: 1, 
+    dsn, tracesSampleRate: 1, environment: location.hostname === "localhost" ? "development" : "production",
     dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false, stackFrameVariables: false },
     integrations: (all) => all.filter((i) => i.name !== "Breadcrumbs" && i.name !== "BrowserSession"),
     beforeSend: (event) => {

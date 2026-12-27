@@ -8,6 +8,8 @@ export const keys = {
   get daytona() { return on(env.DAYTONA_API_KEY); },
   get instabox() { return on(env.INSTABOX_API_KEY); },
   get sentry() { return on(env.SENTRY_DSN); },
+  get assemblyai() { return on(env.ASSEMBLYAI_API_KEY); },
+  get workos() { return on(env.WORKOS_CLIENT_ID); },
   get relays() { return on(env.DRAND_RELAYS)?.split(",").map((r) => r.trim()).filter(Boolean); },
 };
 

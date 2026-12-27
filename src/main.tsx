@@ -10,11 +10,14 @@ import { Ask } from "./Ask";
 import { Envelope } from "./Envelope";
 import { Home } from "./Home";
 import { go, sentence, usePath, useServerClock } from "./lib";
+import { Me } from "./Me";
 import { A } from "./parts";
 import { Room } from "./Room";
 import { report, startSentry } from "./sentry";
 
 const Check = lazy(() => import("./Check"));
+const Account = lazy(() => import("./Account"));
+const client = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
 
 class Catch extends Component<{ children: ReactNode; at: string }, { problem?: string }> {
   state: { problem?: string } = {};
@@ -35,15 +38,17 @@ function App() {
   useEffect(() => { if (start?.sentryDsn) void startSentry(start.sentryDsn); }, [start?.sentryDsn]);
   const [, top, a, sub, b] = path.split("/");
   const screen = top === "check" && a ? <Check id={a} />
+    : top === "me" ? <Me />
+    : top === "callback" ? <main className="page"><p className="quiet">Signing you in</p></main>
     : top !== "r" || !a ? <Home sample={start?.sample ?? null} />
     : sub === "ask" ? <Ask code={a} readsPages={start?.readsPages ?? false} />
     : sub === "e" && b ? <Envelope key={b} code={a} id={b} />
     : <Room key={a} code={a} />;
   return <>
-    <header className="top"><A to="/" className="brand">Told You So</A></header>
+    <header className="top"><A to="/" className="brand">Told You So</A>
+      {start?.workosId && <Suspense fallback={null}><nav><Account clientId={start.workosId} client={client} /></nav></Suspense>}</header>
     <Catch at={path}><Suspense fallback={<main className="page"><p className="quiet">Loading</p></main>}>{screen}</Suspense></Catch>
   </>;
 }
 
-const client = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
 createRoot(document.getElementById("root")!).render(<ConvexProvider client={client}><App /></ConvexProvider>);

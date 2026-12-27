@@ -12,7 +12,7 @@ import { runRace } from "../shared/race";
 const modules = import.meta.glob("../convex/**/*.{ts,js}");
 const beacon = { round: 35142070, randomness: "0ad18551c9c25f75a57dbbec9bd979382a5ed322dbb806aabf226058703e50b8", signature: "8af3af3727902baaf9fc2b363171e59d3232f3aa3ba9861c5c2b2f77083b69592ef6fab0101253928aec95e6582109fc" };
 const OPENS = 1692803367000 + (beacon.round - 1) * 3000;
-beforeEach(() => { vi.stubEnv("FIRECRAWL_API_KEY", "off"); vi.stubEnv("INSTABOX_API_KEY", "off"); vi.useFakeTimers({ now: OPENS - 60_000, toFake: ["Date", "setTimeout", "clearTimeout"] }); });
+beforeEach(() => { vi.stubEnv("FIRECRAWL_API_KEY", "off"); vi.stubEnv("INSTABOX_API_KEY", "off"); vi.stubEnv("WORKOS_CLIENT_ID", "off"); vi.useFakeTimers({ now: OPENS - 60_000, toFake: ["Date", "setTimeout", "clearTimeout"] }); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 function fresh() {
   const t = convexTest(schema, modules);
@@ -185,4 +185,36 @@ test("a page that settles a question at opening is read after the key arrives, h
   const due = await pages();
   expect(due).toHaveLength(1);
   expect(due[0].scheduledTime).toBeGreaterThanOrEqual(OPENS + 45_000);
+});
+
+test("a signed-in friend keeps a seat and takes it to another device", async () => {
+  const { t, roomId, seats } = await room("friends");
+  const asha = t.withIdentity({ subject: "user_asha" }), eve = t.withIdentity({ subject: "user_eve" });
+  expect(await t.query(api.people.me, {})).toBeNull();
+  await expect(t.mutation(api.people.keep, { token: "t-asha", roomId })).rejects.toThrow(/Sign in first/);
+  await expect(asha.mutation(api.people.keep, { token: "t-eve", roomId })).rejects.toThrow(/no seat/);
+  await asha.mutation(api.people.keep, { token: "t-asha", roomId });
+  await expect(eve.mutation(api.people.keep, { token: "t-asha", roomId })).rejects.toThrow(/Another account/);
+  expect(await asha.query(api.people.me, {})).toMatchObject([{ name: "asha", room: "Flat 4", scored: 0 }]);
+  expect(await eve.query(api.people.me, {})).toEqual([]);
+  const fresh = "n".repeat(64);
+  await expect(eve.mutation(api.people.moveSeat, { seatId: seats[0], token: fresh })).rejects.toThrow(/not kept/);
+  await expect(t.mutation(api.people.moveSeat, { seatId: seats[1], token: fresh })).rejects.toThrow(/not kept/); // nobody signed in, a seat nobody kept
+  await asha.mutation(api.people.moveSeat, { seatId: seats[0], token: fresh });
+  expect((await t.query(api.people.room, { code: "flat00000004", token: fresh }))!.you).toBe(seats[0]);
+  expect((await t.query(api.people.room, { code: "flat00000004", token: "t-asha" }))!.you).toBeNull();
+});
+test("a pass to speak needs a key, a seat and an open envelope, and never carries the call", async () => {
+  const { t, id } = await room("friends");
+  const sent: { url: string; body: string }[] = [];
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => { sent.push({ url, body: String(init.body) }); return Response.json({ token: "pass" }); });
+  await expect(t.action(api.people.listen, { token: "t-asha", id })).rejects.toThrow(/not set up/);
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "k-test");
+  await expect(t.action(api.people.listen, { token: "t-eve", id })).rejects.toThrow(/no seat/);
+  expect(sent).toEqual([]);
+  expect(await t.action(api.people.listen, { token: "t-asha", id })).toBe("pass");
+  expect(sent.map((s) => s.url)).toEqual(["https://token.assemblyai.com/v1/token"]);
+  expect(sent[0].body).not.toContain("k-test");
+  vi.setSystemTime(OPENS - 10_000);
+  await expect(t.action(api.people.listen, { token: "t-asha", id })).rejects.toThrow(/closed/);
 });

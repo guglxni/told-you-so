@@ -101,7 +101,7 @@ Put this table on the "check it yourself" page. Saying what it does not prove wi
 | We cannot quietly drop a call after closing | Yes, for anyone whose browser noted the fingerprint, and for everyone once a copy sits outside the app | The seat's fingerprint is part of the whole |
 | We cannot drop a call before closing | **No** | The friend can check that their own fingerprint is listed at closing |
 | It proves who typed the call | **No** | It proves which seat link was used |
-| It hides spoken calls from everyone (later) | **No** | AssemblyAI hears the audio. Typing avoids that |
+| It hides spoken calls from everyone | **No** | AssemblyAI hears the audio. Typing avoids that |
 | It cannot fail | **No** | Enough drand operators acting together could open early. If drand shut down first, the seals might never open. [drand says both](https://docs.drand.love/docs/timelock-encryption/) |
 | It protects against a tampered web page | **No** | We serve the page. The public repo and the check page are the answer to that |
 
@@ -112,7 +112,7 @@ The schema is `convex/schema.ts`.
 | Table | Holds | Rule |
 |---|---|---|
 | `rooms` | Name, the random code in its link, whether it is the sample | Anyone may look at the sample. Nobody can join it |
-| `seats` | Name, hashed link secret, whether it is a house player | The secret itself is never stored. House seats pick at random and never vote |
+| `seats` | Name, hashed link secret, whether it is a house player, and the WorkOS user id if someone kept it | The secret itself is never stored. House seats pick at random and never vote |
 | `envelopes` | Question, kind, options, rule, three times, drand round, stage, who sealed, fingerprint, key, answer, and why | Only `settling.ts` writes `answer` and `why` |
 | `seals` | Locked text, fingerprint, times changed | One per seat |
 | `calls` | The opened calls, points, stamp | Written once, after opening. `callsRead` on the envelope says when it is done |
@@ -120,7 +120,7 @@ The schema is `convex/schema.ts`.
 | `votes` | One answer per seat, or `cant_tell` | Only people who sealed count. If no friend sealed, those seated by closing |
 | `sightings` | How late each screen lifted its flaps | One per seat |
 
-Later adds to these: a WorkOS user and a Photon chat on `seats`, a locked voice note on `seals`, and the address of the outside copy on `envelopes`.
+Later adds to these: a Photon chat on `seats`, a locked voice note on `seals`, and the address of the outside copy on `envelopes`.
 
 Ids inside a seal (`envelopeId`, `seatId`) are what stops one person copying another's seal: the copy opens, but it names the wrong seat.
 
@@ -130,6 +130,8 @@ Ids inside a seal (`envelopeId`, `seatId`) are what stops one person copying ano
 |---|---|---|---|
 | `practice.begin`, `again` | mutation | Browser | A room, your seat, three house players and a race that opens in 38 seconds |
 | `people.createRoom`, `join`, `room`, `clock` | mixed | Browser | Rooms, seats, the table, the server's time |
+| `people.me`, `keep`, `moveSeat` | query, mutation | Browser, signed in | Your seats across rooms, tying one to your account, moving it to a new device |
+| `people.listen` | action | Browser, with a seat, before closing | A one-minute pass, so the browser sends its sound straight to AssemblyAI |
 | `envelopes.create` | mutation | Browser | Fixes the terms, picks the round, books closing and opening |
 | `envelopes.seal` | mutation | Browser | Stores or replaces one seat's seal before `sealBy` |
 | `looking.view` | query | Browser | The envelope as one seat may see it. Locked text is withheld until closing |
@@ -144,7 +146,7 @@ Ids inside a seal (`envelopeId`, `seatId`) are what stops one person copying ano
 | `settling.addReading` | internal mutation | The readers | Adds one row, then settles |
 | `settling.vote`, `settle` | mutation, internal | Browser, `saveCalls`, `addReading` | `decide()`, then `score()`. Runs again after every vote |
 | `crons.sweep` | internal mutation | Every 5 minutes | Pushes on anything late, and tells Sentry |
-| `showroom.fill` | internal action | You, once after deploying | Builds the sample room with real seals |
+| `practice.fill` | internal action | You, once after deploying | Builds the sample room with real seals |
 
 ## Files
 
@@ -165,13 +167,13 @@ Ids inside a seal (`envelopeId`, `seatId`) are what stops one person copying ano
 | 9 | `convex/machines.ts` | Daytona and Instabox |
 | 10 | `convex/opening.ts` | Fetch the key, open, read the calls |
 | 11 | `convex/pages.ts` | Firecrawl |
-| 12 | `convex/people.ts` | Rooms, seats, limits, the table |
-| 13 | `convex/practice.ts` | The practice race and its house players |
+| 12 | `convex/people.ts` | Rooms, seats, limits, the table, kept seats, the pass to speak |
+| 13 | `convex/practice.ts` | The practice race and its house players, and the sample room |
 | 14 | `convex/presence.ts` | Who is here. The component's hook calls it by this file's name |
 | 15 | `convex/settling.ts` | Decide, score, vote |
-| 16 | `convex/showroom.ts` | The sample room |
+| 16 | `convex/auth.config.ts` | Whose sign-ins count: WorkOS, or nobody when it is off |
 
-Outside `convex/`: `shared/` (used by browser and server: `seal`, `settle`, `race`, `check`, `hash`, `runners`), `runners/race.py` (what both machines run, copied into `shared/runners.ts` by `npm run embed`), `src/` (screens, and the sealing worker), `tests/`, `e2e/`, `scripts/`.
+Outside `convex/`: `shared/` (used by browser and server: `seal`, `settle`, `heard`, `race`, `check`, `hash`, `runners`), `runners/race.py` (what both machines run, copied into `shared/runners.ts` by `npm run embed`), `src/` (screens, and the sealing worker), `tests/`, `e2e/`, `scripts/`.
 
 ### Before more files
 
@@ -182,7 +184,6 @@ Merge before adding, in one commit with no change in behaviour:
 | `machines.ts`, `pages.ts` | `convex/readers.ts` |
 | `looking.ts` | `convex/envelopes.ts` |
 | `keys.ts` | `convex/people.ts` |
-| `showroom.ts` | `convex/practice.ts` |
 
 If the files below are ever added:
 
@@ -193,7 +194,7 @@ If the files below are ever added:
 
 `convex/convex.config.ts` is where a reader sees every partner at once. Two things about it aren't obvious:
 
-- **The Firecrawl and Instabox components refuse to deploy without a value.** So those two keys are required, and the word `off` means "no key yet". `npm run keys` fills it in, and `keys.ts` treats `off` as missing. Every other key is optional.
+- **Convex refuses to deploy without a value for Firecrawl, Instabox and the WorkOS client id.** So those three are required, and the word `off` means "no key yet". `npm run keys` fills it in, and `keys.ts` treats `off` as missing. Every other key is optional.
 - **`httpPrefix: "/api"`** puts our own endpoints under `/api`, because the site owns `/`.
 
 For a later release, this version with all eleven components was type-checked on 26 December 2026 against the versions in [REPOS.md](REPOS.md). Take each partner's lines when you add that partner, so the repo never names a key that nothing reads. Keep the `off` rule for the two that need it.

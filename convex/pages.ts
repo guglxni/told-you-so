@@ -2,18 +2,18 @@ import { v } from "convex/values";
 import { FirecrawlClient } from "@firecrawl/firecrawl-convex";
 import { components, internal } from "./_generated/api";
 import { internalAction, mutation } from "./_generated/server";
-import { answerFrom, checkReading, cleanAnswer, plainText } from "../shared/settle";
+import { answerFrom, checkReading, cleanAnswer, numberFrom, oneQuote, plainText } from "../shared/settle";
 import { keys, short } from "./keys";
 import { limits, seatFor } from "./people";
 
 const firecrawl = new FirecrawlClient(components.firecrawl);
 
 const FOUND = {
-  type: "object", required: ["found"],
+  type: "object", required: ["found", "quote", "fact"], // the quote comes first, so that the fact is taken from it
   properties: {
     found: { type: "boolean", description: "false if the page does not clearly say yet" },
-    fact: { type: "string", description: "the words on the page that decide it, copied exactly: the option, the number, or for yes or no the few words that settle it" },
-    quote: { type: "string", description: "one sentence or table row copied exactly from the page that holds the answer" },
+    quote: { type: "string", description: "the one sentence, list item or table row that holds the fact, copied exactly. Never join words from two places" },
+    fact: { type: "string", description: "the few words inside that quote that decide it, copied exactly: the option, the number alone without its unit, or for yes or no the few words that settle it" },
   },
 };
 
@@ -35,12 +35,13 @@ export const readPage = internalAction({
       const got = (page.json ?? {}) as { found?: boolean; fact?: string; quote?: string };
       const shot = page.screenshot?.startsWith("https://") ? await fetch(page.screenshot).catch(() => null) : null;
       const pictureId = shot?.ok ? await ctx.storage.store(await shot.blob()) : undefined;
-      const { fact = "", quote = "" } = got;
+      const words = plainText(page.markdown ?? ""), fact = plainText(got.fact ?? ""), quote = oneQuote(words, fact, plainText(got.quote ?? ""));
       // The model only points at words. Code checks they are there, and a rule fixed before sealing turns them into yes or no.
       const { outcomes } = env.rule;
-      const answer = env.kind !== "yesno" ? cleanAnswer(env, fact) : outcomes ? answerFrom(outcomes, fact) : undefined;
+      const answer = env.kind === "number" ? numberFrom(fact, env.unit) : env.kind === "choice" ? cleanAnswer(env, fact)
+        : outcomes ? answerFrom(outcomes, fact) : undefined;
       const problem = !got.found ? "The page does not say yet."
-        : checkReading(plainText(page.markdown ?? ""), plainText(fact), plainText(quote))
+        : checkReading(words, fact, quote)
           ?? (answer === null ? "Its words do not match any answer to this question." : undefined);
       await ctx.runMutation(internal.settling.addReading, { id, reader, value: answer ?? undefined,
         fact: fact.slice(0, 300) || undefined, quote: quote.slice(0, 1000) || undefined, pictureId, problem });

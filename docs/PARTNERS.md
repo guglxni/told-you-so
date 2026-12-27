@@ -14,17 +14,17 @@ What each Build Break partner does here, with its limits, its traps, and what is
 | Firecrawl | Reads the settling page, keeps the quote and picture | 1 | `pages.ts` | `FIRECRAWL_API_KEY` |
 | Sentry | Says when an envelope opened late, and by how much | 1 | `crons.ts`, `src/sentry.ts` | `SENTRY_DSN` |
 | Entire | Records how the app was built | 2, not in the first entry | `.entire/settings.json` | sign-in |
-| AssemblyAI | Speech in, result read out, the models | 2 | `talk.ts`, `referee.ts` | `ASSEMBLYAI_API_KEY` |
+| AssemblyAI | Say your call instead of typing it | 1, waiting for its key | `people.ts`, `src/voice.ts`, `shared/heard.ts` | `ASSEMBLYAI_API_KEY` |
 | Mastra | Question coach and page reader, with scored tests | 2 | `referee.ts` | none |
 | Photon | "It's open" by WhatsApp, iMessage or Telegram | 2 | `talk.ts`, `http.ts` | `PHOTON_PROJECT_ID`, `PHOTON_API_KEY`, `PHOTON_WEBHOOK_SECRET` |
 | Anchor Browser | Second reader, for pages that need clicks | 2 | `readers.ts` | `ANCHORBROWSER_API_KEY` |
-| WorkOS | Claim your seat, so your record follows you | 2 | `auth.config.ts`, `people.ts` | `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `WORKOS_WEBHOOK_SECRET` |
+| WorkOS | Keep your seat, so your record follows you | 1, waiting for its client id | `auth.config.ts`, `people.ts`, `src/Account.tsx` | `WORKOS_CLIENT_ID` |
 | Supermemory | Brings back old calls on the same subject | 2 | `settling.ts` | `SUPERMEMORY_API_KEY` |
 | Composio | Puts the date and fingerprint in a Google Calendar | 2 | `witness.ts` | `COMPOSIO_API_KEY` |
 | Revyl | Shows two cloud devices opening together | 2 | `verify.config.ts` | sign-in |
 | Git Cafe | Second home for the code, then a public list of fingerprints | 2, 3 | `witness.ts` | `GITCAFE_TOKEN` |
 | Treg | Counted facts: views, ranks, prices | 3 | `readers.ts` | `TREG_TOKEN` |
-| Hedra | The town crier's face | 3 | `talk.ts` | `HEDRA_API_KEY` |
+| Hedra | The town crier's voice and face | 1, clips not made yet | `src/Crier.tsx`, `scripts/crier.mjs` | sign-in, on the builder's computer only |
 
 Only release 1 is in the code. A partner is claimed in `hackathon.md` only once it has run against its live service.
 
@@ -57,9 +57,9 @@ Only release 1 is in the code. A partner is claimed in `hackathon.md` only once 
 - **Practice race:** create a throwaway sandbox at closing. At opening, write `race.py`, pass the public key, run it, store the output, delete the sandbox. The key is the seed, so nobody knows the winner before.
 - **Code questions (release 2):** "Will all tests in this repo pass on Friday?" settles by a command fixed before sealing.
 
-**Uses:** the [Convex component](https://www.npmjs.com/package/@daytona/convex), `persistent: false`, file writes, `run` with a time limit, live state on screen.
+**Uses:** the [Convex component](https://www.npmjs.com/package/@daytona/convex), deleted once it stops, file writes, `run` with a time limit, live state on screen.
 
-**Setup:** a key from the new dashboard at app.daytona.com. Component version 3 needs the v2 API.
+**Setup:** a key from app.daytona.io, with component version 2. Those keys are refused by the newer API that component version 3 calls. To move up, make a key at app.daytona.com first.
 
 **Limits:** the event gives $100. The [pricing page](https://www.daytona.io/pricing) also lists $200 of free compute with no card, at $0.05 per vCPU-hour.
 
@@ -122,7 +122,9 @@ Only release 1 is in the code. A partner is claimed in `hackathon.md` only once 
 
 **An honest note:** it helps the entry and does nothing for players. List it under build tools.
 
-## AssemblyAI · release 2
+## AssemblyAI · release 1, waiting for its key
+
+**Built:** live speech to text, the answer options as key terms, and short-lived passes. Plain rules in `shared/heard.ts` turn the words into an answer, a confidence and a reason, and you check them before you seal. **Not built:** everything else in this table.
 
 **Job:** voice in, voice out, and the models behind the coach and the reader.
 
@@ -196,7 +198,9 @@ Only release 1 is in the code. A partner is claimed in `hackathon.md` only once 
 
 **Left out:** saved logins and proxies. The app reads public pages only.
 
-## WorkOS · release 2
+## WorkOS · release 1, waiting for its client id
+
+**Built:** AuthKit sign-in, "Keep this seat in my record", one page with your record across rooms, and moving a seat to a new device. We store the WorkOS user id and nothing else: no email, no name. That is why the component that copies users is left out. **Not built:** the rest of this section.
 
 **Job:** keep your record. You play with a link, and sign in only when you want your score to follow you.
 
@@ -272,17 +276,17 @@ Only release 1 is in the code. A partner is claimed in `hackathon.md` only once 
 
 **Left out:** its sales and marketing data. No sports data turned up, so match results stay with the page readers.
 
-## Hedra · release 3
+## Hedra · release 1, clips not made yet
 
-**Job:** the town crier's face for the opening and the result.
+**Job:** the town crier's voice and face, for the opening and the result.
 
-**Make about six short clips ahead of time:** "It's time", "The room was wrong", "Nobody saw that coming". AssemblyAI makes the voice, and Hedra's `omnihuman-15` animates one **drawn** character to it. Never a real person's face.
+**Three short clips, made ahead of time:** "It's time!", "The room was wrong!" and "Nobody saw that coming!". `scripts/crier.mjs` has `elevenlabs-v3` say each line and `hedra-avatar` animate one **drawn** character (`src/crier/crier.svg`) to it, both through Hedra. Never a real person's face. `src/lines.ts` decides which one he says.
 
-**Cost:** [16 cents a second](https://www.hedra.com/models/video/bytedance/omnihuman-15), so six clips of 8 seconds come to about $7.70 from a prepaid wallet. Ask for [an estimate](https://www.hedra.com/docs/pages/developer/v3/billing) before each job.
+**Without it:** the drawing and the words show, and nothing else changes. Players never call Hedra, so the live app needs no key and costs nothing to run.
 
-**If you want it live:** the winner can tap "Make my victory clip" and hear their own voice note from the character. Ask them first, and allow one a day.
+**Cost, read on 27 December 2026:** `hedra-avatar` is 5 cents a second at 720p, so three clips come to about $0.46 with the voices. The wallet is prepaid, separate from Studio credits, and no free API allowance was found. `npm run crier` shows the price and spends nothing. `npm run crier -- --make --max 2` makes the clips.
 
-**Limit:** this model makes 16:9 video only, so frame it as a small stage above the cards.
+**If you want it live later:** the winner could tap "Make my victory clip" and hear their own voice note from the character. Ask them first, and allow one a day.
 
 ## Limits to set
 

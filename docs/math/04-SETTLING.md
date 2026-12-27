@@ -44,7 +44,15 @@ A page says "India won by 14 runs". It doesn't say "yes". The bridge is `rule.ou
 
 If a fact matches two answers, or none, nothing is settled. The coach (release 2) proposes these phrases, and the person who asks reads and approves them.
 
-The app asks for these words on the form, for yes or no questions. If they are left empty, the reader only shows the quote and the room decides. For a choice, the fact must be one of the options. For a number question there is no `outcomes`: the fact is the answer.
+The app asks for these words on the form, for yes or no questions. If they are left empty, the reader only shows the quote and the room decides. For a choice, the fact must be one of the options. For a number question there is no `outcomes`: the fact is the answer. `numberFrom()` reads it, and lets the question's own unit follow the number:
+
+| Fact | Unit | Result |
+|---|---|---|
+| "1,000 credits per month." | credits | 1000 |
+| "3 million credits" | credits | Nothing. "million" is not the unit |
+| "14-20 runs" | runs | Nothing. Two numbers |
+| "5 runs or more" | runs | Nothing. That is a limit |
+| "12 runs" | none | Nothing |
 
 ## 3. One spelling
 

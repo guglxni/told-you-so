@@ -32,7 +32,7 @@ test("scores", () => {
   expect(n.get("b")).toEqual({ points: 100, toldYouSo: true }); expect(n.get("c")!.points).toBe(0);
 });
 
-import { cleanAnswer, plainText } from "../shared/settle";
+import { cleanAnswer, numberFrom, oneQuote, plainText } from "../shared/settle";
 test("answers get one spelling, and nothing else passes", () => {
   expect(cleanAnswer({ kind: "yesno" }, " YES ")).toBe("yes");
   expect(cleanAnswer({ kind: "yesno" }, "yeah")).toBeNull();
@@ -46,4 +46,23 @@ test("a quote is compared with what a person sees, not with markdown", () => {
   const page = plainText("## Result\n\n| **India** | [1,234](https://x.y/z) runs |\n![pic](https://x.y/p.png)");
   expect(checkReading(page, "1,234", plainText("India | 1,234 runs"))).toBeNull();
   expect(checkReading(page, "1,235", "India 1,234 runs")).toMatch(/not in the quote/);
+});
+
+test("a number copied off a page may carry the question's own unit, and nothing less plain", () => {
+  const read = (fact: string, unit?: string) => numberFrom(fact, unit);
+  expect(read("1,000 credits per month.", "credits")).toBe("1000"); // what Firecrawl really returned
+  expect(["1,000", "1000.", "-5"].map((f) => read(f, "credits"))).toEqual(["1000", "1000", "-5"]);
+  expect([read("45% of votes", "%"), read("12 Runs", "runs")]).toEqual(["45", "12"]);
+  const refused = ["3 million credits", "14-20 credits", "5 credits or more", "about 5 credits", "5 creditsx", "5 credits, 6 left", "credits", ""];
+  expect(refused.map((f) => read(f, "credits"))).toEqual(refused.map(() => null));
+  expect(read("12 runs")).toBeNull();
+});
+
+test("a quote joined from two places is cut to the one sentence that holds up", () => {
+  const page = "You can buy credits. Then: 1,000 credits per month. The rest resets. Unused free credits do not roll over. Bye.";
+  const fact = "do not roll over";
+  expect(oneQuote(page, fact, "You can buy credits. Unused free credits do not roll over.")).toBe("Unused free credits do not roll over.");
+  expect(oneQuote(page, fact, "The rest resets. Unused free credits do not roll over.")).toBe("The rest resets. Unused free credits do not roll over."); // it is there as written
+  const made = "You can buy credits. Paid credits do not roll over.";
+  expect(checkReading(page, fact, oneQuote(page, fact, made))).toBe("The quote is not on the page."); // invented words still fail
 });

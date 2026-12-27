@@ -35,7 +35,8 @@ export default defineSchema({
     name: v.string(),
     tokenHash: v.string(),                 // the seat's secret itself is never stored
     house: v.optional(v.boolean()),        // seals random picks, and never votes
-  }).index("by_room", ["roomId"]).index("by_token", ["tokenHash"]),
+    account: v.optional(v.string()),       // the WorkOS user who kept this seat. No email, no name
+  }).index("by_room", ["roomId"]).index("by_token", ["tokenHash"]).index("by_account", ["account"]),
 
   envelopes: defineTable({
     roomId: v.id("rooms"),

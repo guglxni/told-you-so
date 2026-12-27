@@ -38,6 +38,12 @@ export function checkReading(pageText: string, value: string, quote: string): st
   return found ? null : "The value is not in the quote.";
 }
 
+/** A model sometimes joins two sentences into one quote. Then only the one that passes the same check by itself is kept. */
+export function oneQuote(page: string, fact: string, quote: string): string {
+  if (tidy(page).includes(tidy(quote))) return quote;
+  return quote.split(/(?<=[.!?])\s+/).find((part) => checkReading(page, fact, part) === null) ?? quote;
+}
+
 /** Turns the fact a reader found into an answer, or null when the fact settles nothing. */
 export function answerFrom(outcomes: Outcomes, fact: string): string | null {
   if (outcomes.by === "atLeast") {
@@ -128,6 +134,20 @@ export function cleanAnswer(q: { kind: Kind; options?: string[] }, raw: string):
   if (q.kind === "choice") return q.options?.find((o) => tidy(o) === tidy(text)) ?? null;
   const n = parseNumber(text);
   return n === null || Math.abs(n) > 1e15 ? null : String(n);
+}
+
+/**
+ * The answer in words copied from a page. A page says "1,000 credits per month", not "1000", so a number may be
+ * followed by the question's own unit. Anything less plain settles nothing: a second number, another word before
+ * the unit ("3 million credits"), or a limit ("5 credits or more").
+ */
+export function numberFrom(fact: string, unit?: string): string | null {
+  const f = tidy(fact).replace(/[.,;:!?]+$/, ""), bare = cleanAnswer({ kind: "number" }, f), u = tidy(unit ?? "");
+  if (bare !== null || !u) return bare;
+  const [, n, rest] = /^([-\u2212]?\d[\d.,]*)\s*(.*)$/.exec(f) ?? [];
+  if (!n || !rest.startsWith(u)) return null;
+  const after = rest.slice(u.length);
+  return /^[\p{L}\p{N}]|\d|\b(or|and|to|more|less|fewer|over|under)\b/u.test(after) ? null : cleanAnswer({ kind: "number" }, n);
 }
 
 /** The opened call, if it belongs to this seat and answers this question. */

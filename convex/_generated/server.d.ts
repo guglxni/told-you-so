@@ -30,6 +30,7 @@ import type { DataModel } from "./dataModel.js";
 type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
+  readonly ASSEMBLYAI_API_KEY: string | undefined;
   readonly DAYTONA_API_KEY: string | undefined;
   readonly DAYTONA_API_URL: string | undefined;
   readonly DRAND_RELAYS: string | undefined;
@@ -38,6 +39,7 @@ type Env = {
   readonly INSTABOX_API_KEY: string;
   readonly INSTABOX_API_URL: string | undefined;
   readonly SENTRY_DSN: string | undefined;
+  readonly WORKOS_CLIENT_ID: string;
 };
 
 /**

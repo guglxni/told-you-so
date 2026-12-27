@@ -12,12 +12,14 @@ const maybe = v.optional(v.string());
 const app = defineApp({
   httpPrefix: "/api", // our own endpoints live under /api, the site owns /
   env: {
-    // These two components refuse to deploy without a value, so "off" stands for "no key yet".
+    // Convex refuses to deploy unless these three have a value, so "off" stands for "no key yet".
     // `npm run keys` fills in "off" for you. Each key turns one feature on, and none is needed to play.
     FIRECRAWL_API_KEY: v.string(), // reads the page that settles a question
     INSTABOX_API_KEY: v.string(),  // second machine for the practice race
+    WORKOS_CLIENT_ID: v.string(),  // sign in to keep your record. Public, not a secret
     DAYTONA_API_KEY: maybe,        // first machine for the practice race
     SENTRY_DSN: maybe,             // late openings, browser errors, how far apart the screens were
+    ASSEMBLYAI_API_KEY: maybe,     // say your call instead of typing it
     // Addresses. Leave these unset: tests use them to point at stand-in servers.
     DRAND_RELAYS: maybe, FIRECRAWL_API_URL: maybe, INSTABOX_API_URL: maybe, DAYTONA_API_URL: maybe,
   },

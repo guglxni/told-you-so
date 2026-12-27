@@ -8,7 +8,7 @@ Friends argue about what will happen, and afterwards everybody "knew it". Told Y
 
 ![Five opened envelopes with each friend's call, above a marble race under way](docs/shots/opening.png)
 
-**Live:** not deployed yet. Once it is, press **Try it in a minute**: seal a call on a marble race, and half a minute later it opens. No account, nothing to install.
+**Live:** [bright-aardvark-779.convex.site](https://bright-aardvark-779.convex.site). Press **Try it in a minute**: seal a call on a marble race, and half a minute later it opens. No account, nothing to install.
 
 Built for [Build Break](https://buildbreak.sh) on Convex.
 
@@ -55,10 +55,13 @@ Each partner switches on when its key is set. The app works with all of them off
 
 | Partner | Its job | Where | Run against the real service? |
 |---|---|---|---|
-| Daytona | First machine for the race, a throwaway one | [`convex/machines.ts`](convex/machines.ts) | Not yet |
+| Daytona | First machine for the race, a throwaway one | [`convex/machines.ts`](convex/machines.ts) | Yes, on 28 December |
 | Instabox | Second machine for the race | [`convex/machines.ts`](convex/machines.ts) | Not yet |
-| Firecrawl | Reads the page that settles a question, with quote and picture | [`convex/pages.ts`](convex/pages.ts) | Not yet |
-| Sentry | Late openings, browser errors, how late each screen opened. Never questions, names or calls | [`convex/crons.ts`](convex/crons.ts), [`src/sentry.ts`](src/sentry.ts) | Not yet |
+| Firecrawl | Reads the page that settles a question, with quote and picture | [`convex/pages.ts`](convex/pages.ts) | Yes, on 27 December |
+| Hedra | The town crier's voice and face, in clips made ahead of time | [`src/Crier.tsx`](src/Crier.tsx), [`scripts/crier.mjs`](scripts/crier.mjs) | Not yet, the clips aren't made |
+| Sentry | Late openings, browser errors, how late each screen opened. Never questions, names or calls | [`convex/crons.ts`](convex/crons.ts), [`src/sentry.ts`](src/sentry.ts) | Yes, on 28 December |
+| AssemblyAI | Say your call instead of typing it. The sound goes from your browser to AssemblyAI, not to us | [`src/voice.ts`](src/voice.ts), [`convex/people.ts`](convex/people.ts) | Not yet |
+| WorkOS | Sign in, if you want your record to follow you to another device | [`src/Account.tsx`](src/Account.tsx), [`convex/auth.config.ts`](convex/auth.config.ts) | Not yet |
 
 Open source it stands on: [tlock-js](https://github.com/drand/tlock-js) and [drand-client](https://github.com/drand/drand-client) for the sealing, React, Vite, noble-hashes, html-to-image, qrcode.react, Vitest, convex-test and Playwright. Fonts are Besley, Schibsted Grotesk and DM Mono, all under the SIL Open Font License.
 
@@ -69,7 +72,18 @@ On 26 December 2026, on Convex's own open source backend running locally, not ye
 - 37 unit tests, using real drand signatures.
 - One full run in two separate browsers against the site as Convex serves it: both sealed, neither call left its browser in readable form, both opened within a tenth of a second of each other, the race settled, and changing one letter broke the check. Both browsers were on one computer. That computer could not reach drand, so a stand-in relay passed on drand's real signature a few seconds late.
 - The four partners against stand-in servers written from their packages' source. The race program really ran twice and both outputs matched.
-- Not tested yet: a real phone, real partner accounts, drand fetched straight from Convex.
+- Not tested yet: a real phone, and Instabox, Hedra, AssemblyAI and WorkOS with real accounts.
+
+On 27 December 2026, on a Convex Cloud development deployment that fetched drand's real key itself:
+
+- 40 unit tests, and the full run in two separate browsers. They opened 3 ms apart.
+- Firecrawl read a real page for four questions in four rooms. All four quotes were found on the page and counted.
+
+On 28 December 2026:
+
+- 45 unit tests.
+- On the development deployment, Daytona ran the race on a real throwaway machine and printed the same winner as Convex.
+- On the live site, the full run in two separate browsers. They opened within a millisecond of each other. Sentry received a test error from it, and the check for late envelopes from the development deployment.
 
 ## Run it
 
@@ -78,8 +92,8 @@ Node 22 or newer. `npm test` also needs `python3`.
 ```bash
 git clone https://github.com/guglxni/told-you-so.git && cd told-you-so
 npm install
-npx convex dev --once   # signs you in and makes a project; the first push stops and asks for two keys
-npm run keys            # writes "off" for those two, so nothing is needed to play
+npx convex dev --once   # signs you in and makes a project; the first push stops and asks for three values
+npm run keys            # writes "off" for those three, so nothing is needed to play
 npx convex dev --once   # now it goes through
 npm run dev             # the site; keep `npx convex dev` open in another terminal while you edit convex/
 ```
@@ -91,6 +105,8 @@ npx convex env set FIRECRAWL_API_KEY
 npx convex env set DAYTONA_API_KEY
 npx convex env set INSTABOX_API_KEY
 npx convex env set SENTRY_DSN
+npx convex env set ASSEMBLYAI_API_KEY
+npx convex env set WORKOS_CLIENT_ID   # then run npx convex dev --once again
 ```
 
 Go live:

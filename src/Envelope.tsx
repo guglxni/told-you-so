@@ -5,12 +5,15 @@ import { api } from "../convex/_generated/api";
 import type { Call } from "../shared/seal";
 import { cleanAnswer, fits, lowestConfidence, quadratic, tidy } from "../shared/settle";
 import { clockTime, keepMyCall, left, myCall, noteRoot, randomHex, say, serverNow, takeSeatFromLink, useNow, useSeat, type MyCall } from "./lib";
+import { Crier } from "./Crier";
+import { verdict } from "./lines";
 import { A, Count, Invite, Paper, useDoing, useOnce } from "./parts";
 import { Race } from "./Race";
 import { Join } from "./Room";
 import * as sealer from "./sealer";
 import { reportOpening } from "./sentry";
 import { Settling } from "./Settling";
+import { Speak } from "./Speak";
 
 export type View = NonNullable<FunctionReturnType<typeof api.looking.view>>;
 export type Opened = { ok: true; call: Call } | { ok: false };
@@ -65,6 +68,9 @@ function Table({ v, code, roomName, token }: { v: View; code: string; roomName: 
   const sealOf = new Map(v.seals.map((s) => [s.seatId as string, s]));
   const scoreOf = new Map(v.calls.map((c) => [c.seatId as string, c]));
   const settled = e.stage === "settled" && raced;
+  const friends = v.seats.filter((s) => !s.house && scoreOf.get(s._id)?.ok).map((s) => ({ s, o: opened[s._id] }));
+  const word = settled && friends.every((f) => f.o) ? verdict(e.kind, friends.map(({ s, o }) => ({
+    right: !!o?.ok && tidy(o.call.answer) === tidy(e.answer!), toldYouSo: !!scoreOf.get(s._id)?.toldYouSo }))) : null;
   const youMayCall = !!v.you && !!token && e.stage === "sealing" && now < e.sealBy;
 
   return <main className={`page envelope ${e.stage}`}>
@@ -86,6 +92,7 @@ function Table({ v, code, roomName, token }: { v: View; code: string; roomName: 
 
     <div className="play">
       {youMayCall && <SealForm v={v} token={token!} />}
+      {(e.stage !== "sealing" || now >= e.sealBy) && <Crier line={word ?? (lifted ? "time" : null)} live={live} />}
       <ul className="papers">{[...v.seats].sort((a, b) => Number(a.house) - Number(b.house)).map((s, i) => {
         const seal = sealOf.get(s._id), o = opened[s._id], got = scoreOf.get(s._id);
         const mine = s._id === v.you;
@@ -147,6 +154,12 @@ function SealForm({ v, token }: { v: View; token: string }) {
   const choices = e.kind === "yesno" ? ["yes", "no"] : e.options ?? [];
   return <form className="call" onFocus={sealer.warm} onSubmit={(ev) => { ev.preventDefault(); void submit(); }}>
     <h2>{changing ? "Change your call" : "What's your call?"}</h2>
+    <Speak id={e._id} token={token} kind={e.kind} options={e.options} onHeard={(h) => {
+      if (h.answer) setAnswer(h.answer);
+      if (h.confidence !== undefined) setConfidence(Math.max(least, h.confidence));
+      if (h.because) setBecause(h.because);
+      sealer.warm();
+    }} />
     {e.kind === "number"
       ? <label>Your number{e.unit && `, in ${e.unit}`}<input inputMode="decimal" value={answer} onChange={(ev) => setAnswer(ev.target.value)} required maxLength={20} /></label>
       : <fieldset><legend className="unseen">Your answer</legend><div className={`picks ${e.kind === "yesno" ? "two" : ""}`}>{choices.map((c) =>

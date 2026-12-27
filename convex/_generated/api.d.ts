@@ -20,7 +20,6 @@ import type * as people from "../people.js";
 import type * as practice from "../practice.js";
 import type * as presence from "../presence.js";
 import type * as settling from "../settling.js";
-import type * as showroom from "../showroom.js";
 
 import type {
   ApiFromModules,
@@ -41,7 +40,6 @@ declare const fullApi: ApiFromModules<{
   practice: typeof practice;
   presence: typeof presence;
   settling: typeof settling;
-  showroom: typeof showroom;
 }>;
 
 /**

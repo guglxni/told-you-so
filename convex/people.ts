@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
-import { components } from "./_generated/api";
-import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { components, internal } from "./_generated/api";
+import { action, internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { keys } from "./keys";
 import { fingerprint } from "../shared/seal";
@@ -13,6 +13,7 @@ export const limits = new RateLimiter(components.rateLimiter, {
   join: { kind: "token bucket", rate: 40, period: HOUR, capacity: 20 },
   ask: { kind: "token bucket", rate: 20, period: HOUR, capacity: 6 },
   seal: { kind: "token bucket", rate: 20, period: MINUTE, capacity: 10 },
+  listen: { kind: "token bucket", rate: 5, period: MINUTE, capacity: 5 }, // AssemblyAI allows 5 new sessions a minute
   readPage: { kind: "token bucket", rate: 6, period: HOUR, capacity: 3 },
 });
 
@@ -72,6 +73,12 @@ export const join = mutation({
   },
 });
 
+async function score(ctx: QueryCtx, seatId: Id<"seats">) {
+  const calls = await ctx.db.query("calls").withIndex("by_seat", (q) => q.eq("seatId", seatId)).take(200);
+  const scored = calls.filter((c) => c.points !== undefined);
+  return { scored: scored.length, points: scored.reduce((n, c) => n + c.points!, 0), stamps: scored.filter((c) => c.toldYouSo).length };
+}
+
 const row = v.object({
   _id: v.id("seats"), name: v.string(), house: v.boolean(),
   points: v.number(), scored: v.number(), stamps: v.number(),
@@ -95,14 +102,7 @@ export const room = query({
     const you = token ? all.find((s) => s.tokenHash === fingerprint(token))?._id ?? null : null;
     const base = { _id: found._id, name: found.name, isSample: found.isSample, you };
     if (!you && !found.isSample) return { ...base, seats: [], envelopes: [] };
-    const seats = await Promise.all(all.map(async (s) => {
-      const calls = await ctx.db.query("calls").withIndex("by_seat", (q) => q.eq("seatId", s._id)).take(200);
-      const scored = calls.filter((c) => c.points !== undefined);
-      return {
-        _id: s._id, name: s.name, house: !!s.house, scored: scored.length,
-        points: scored.reduce((n, c) => n + c.points!, 0), stamps: scored.filter((c) => c.toldYouSo).length,
-      };
-    }));
+    const seats = await Promise.all(all.map(async (s) => ({ _id: s._id, name: s.name, house: !!s.house, ...await score(ctx, s._id) })));
     const newest = await ctx.db.query("envelopes").withIndex("by_room", (q) => q.eq("roomId", found._id)).order("desc").take(50);
     const envelopes = await Promise.all(newest.map(async (e) => ({
       _id: e._id, question: e.question, stage: e.stage, sealBy: e.sealBy, opensAt: e.opensAt, settleAt: e.rule.settleAt,
@@ -119,10 +119,93 @@ export const clock = mutation({ args: {}, returns: v.number(), handler: async ()
 /** What the browser needs to start. A Sentry DSN is public by design: it can only send reports. */
 export const start = query({
   args: {},
-  returns: v.object({ sentryDsn: v.union(v.null(), v.string()), sample: v.union(v.null(), v.string()), readsPages: v.boolean() }),
+  returns: v.object({ sentryDsn: v.union(v.null(), v.string()), workosId: v.union(v.null(), v.string()), hears: v.boolean(), sample: v.union(v.null(), v.string()), readsPages: v.boolean() }),
   handler: async (ctx) => ({
     sentryDsn: keys.sentry ?? null,
+    workosId: keys.workos ?? null,
+    hears: !!keys.assemblyai,
     sample: (await ctx.db.query("rooms").withIndex("by_sample", (q) => q.eq("isSample", true)).order("desc").first())?.code ?? null,
     readsPages: !!keys.firecrawl,
   }),
+});
+
+// ---- signing in, only to keep your record. Playing never needs it.
+
+const account = async (ctx: QueryCtx | MutationCtx) => (await ctx.auth.getUserIdentity())?.subject ?? null;
+
+/** The seats you kept, in every room. Null when you are not signed in. */
+export const me = query({
+  args: {},
+  returns: v.union(v.null(), v.array(v.object({
+    seatId: v.id("seats"), name: v.string(), room: v.string(), code: v.string(), points: v.number(), scored: v.number(), stamps: v.number(),
+  }))),
+  handler: async (ctx) => {
+    const you = await account(ctx);
+    if (!you) return null;
+    const seats = await ctx.db.query("seats").withIndex("by_account", (q) => q.eq("account", you)).order("desc").take(50);
+    return await Promise.all(seats.map(async (s) => {
+      const room = (await ctx.db.get("rooms", s.roomId))!;
+      return { seatId: s._id, name: s.name, room: room.name, code: room.code, ...await score(ctx, s._id) };
+    }));
+  },
+});
+
+/** Ties the seat you hold to your account. The first account to do it keeps it. */
+export const keep = mutation({
+  args: { token: v.string(), roomId: v.id("rooms") },
+  returns: v.null(),
+  handler: async (ctx, { token, roomId }) => {
+    const you = await account(ctx), seat = await seatFor(ctx, token, roomId);
+    if (!you) throw new Error("Sign in first, then keep this seat.");
+    if (seat.account && seat.account !== you) throw new Error("Another account already keeps this seat.");
+    await ctx.db.patch("seats", seat._id, { account: you });
+    return null;
+  },
+});
+
+/** Brings a kept seat to this device. The old device's secret stops working. */
+export const moveSeat = mutation({
+  args: { seatId: v.id("seats"), token: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { seatId, token }) => {
+    const you = await account(ctx), seat = await ctx.db.get("seats", seatId);
+    if (!you || seat?.account !== you) throw new Error("This seat is not kept by your account.");
+    if (token.length < 32) throw new Error("Bad link. Reload and try again.");
+    await ctx.db.patch("seats", seatId, { tokenHash: fingerprint(token) });
+    return null;
+  },
+});
+
+// ---- speaking your call
+
+export const mayListen = internalMutation({
+  args: { token: v.string(), id: v.id("envelopes") },
+  returns: v.null(),
+  handler: async (ctx, { token, id }) => {
+    const env = await ctx.db.get("envelopes", id);
+    if (!env) throw new Error("There is no envelope at this link.");
+    await seatFor(ctx, token, env.roomId);
+    if (env.stage !== "sealing" || Date.now() >= env.sealBy) throw new Error("Sealing has closed.");
+    await limits.limit(ctx, "listen", { throws: true });
+    return null;
+  },
+});
+
+/** A one-minute pass, so the browser talks to AssemblyAI itself. The sound and the words never come here. */
+export const listen = action({
+  args: { token: v.string(), id: v.id("envelopes") },
+  returns: v.string(),
+  handler: async (ctx, a): Promise<string> => {
+    if (!keys.assemblyai) throw new Error("Speaking is not set up here. Type your call.");
+    await ctx.runMutation(internal.people.mayListen, a);
+    const off = { enabled: false };
+    const res = await fetch("https://token.assemblyai.com/v1/token", {
+      method: "POST",
+      headers: { Authorization: keys.assemblyai, "Content-Type": "application/json" },
+      body: JSON.stringify({ product: "streaming", expires_in_seconds: 60, max_session_duration_seconds: 60,
+        access: { tts: off, speech_to_speech: off, llm_gateway: off, sync: off, dictation: off } }),
+    });
+    if (!res.ok) { console.error("AssemblyAI refused a pass", res.status); throw new Error("The listener is not answering. Type your call."); }
+    return ((await res.json()) as { token: string }).token;
+  },
 });
