@@ -1,4 +1,3 @@
-import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { go, sentence } from "./lib";
 import { play, useSound } from "./sound";
@@ -23,17 +22,6 @@ export function CopyButton({ text, children }: { text: string; children: ReactNo
     try { await navigator.clipboard.writeText(text); } catch { window.prompt("Copy this link", text); }
     set(true); setTimeout(() => set(false), 2000);
   }}>{done ? "Copied" : children}</button>;
-}
-
-export function Invite({ code, big }: { code: string; big?: boolean }) {
-  const link = `${location.origin}/r/${code}`;
-  return <div className="invite">
-    <QRCodeSVG value={link} size={big ? 132 : 104} fgColor="#1a2036" bgColor="transparent" title="Link to this room" />
-    <div>
-      <p>Point a phone at this, or send the link. Anyone who has it can take a seat.</p>
-      <CopyButton text={link}>Copy the room's link</CopyButton>
-    </div>
-  </div>;
 }
 
 const initials = (name: string) => name.replace(/^the | \(you\)$/gi, "").split(/\s+/).map((w) => [...w][0]).join("").slice(0, 2).toUpperCase();

@@ -1,9 +1,11 @@
 import { useMutation } from "convex/react";
-import { useRef, useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Opened, View } from "./Envelope";
 import { clockTime, go, say, serverNow } from "./lib";
 import { useDoing } from "./parts";
+
+const Share = lazy(() => import("./Share").then((m) => ({ default: m.Share })));
 
 const READERS: Record<string, string> = { daytona: "Daytona", instabox: "Instabox", convex: "Convex", firecrawl: "Firecrawl" };
 const DID: Record<string, string> = {
@@ -73,30 +75,24 @@ function Vote({ v, token }: { v: View; token?: string }) {
 }
 
 function Result({ v, opened }: { v: View; opened: Record<string, Opened> }) {
-  const card = useRef<HTMLDivElement>(null), sharing = useDoing();
   const e = v.envelope;
-  const rows = v.seats.map((s) => ({ s, c: v.calls.find((c) => c.seatId === s._id), o: opened[s._id] }))
-    .filter((r) => r.c?.points !== undefined && r.o?.ok).sort((a, b) => b.c!.points! - a.c!.points!);
+  const rows = v.seats.flatMap((s) => {
+    const c = v.calls.find((x) => x.seatId === s._id), o = opened[s._id];
+    if (c?.points === undefined || !o?.ok) return [];
+    return [{ id: s._id, name: s.name, call: say(o.call.answer, e.unit) + (e.kind === "number" ? "" : `, ${o.call.confidence}%`), points: c.points, stamp: !!c.toldYouSo }];
+  }).sort((a, b) => b.points - a.points);
   if (!rows.length) return null;
-  const share = () => sharing.run(async () => {
-    const { toBlob } = await import("html-to-image");
-    const blob = await toBlob(card.current!, { pixelRatio: 2, backgroundColor: "#fdfcf8" });
-    if (!blob) throw new Error("This browser could not make the picture. Take a screenshot instead.");
-    const file = new File([blob], "told-you-so.png", { type: "image/png" });
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }).catch(() => {}); return; }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5_000);
-  });
+  const answer = say(e.answer!, e.unit), mine = rows.find((r) => r.id === v.you);
   return <section className="settle">
-    <div className="result" ref={card}>
-      <p className="result-q">{e.question}</p><p className="result-a">{say(e.answer!, e.unit)}</p>
-      <ol>{rows.map(({ s, c, o }) => <li key={s._id}><b>{s.name}</b>
-        <span>{o!.ok && say((o as { call: { answer: string } }).call.answer, e.unit)}{e.kind !== "number" && o!.ok && `, ${(o as { call: { confidence: number } }).call.confidence}%`}</span>
-        {c!.toldYouSo && <i>told you so</i>}<span className="pts">{c!.points}</span></li>)}</ol>
+    <div className="result">
+      <p className="result-q">{e.question}</p><p className="result-a">{answer}</p>
+      <ol>{rows.map((r) => <li key={r.id}><b>{r.name}</b><span>{r.call}</span>{r.stamp && <i>told you so</i>}<span className="pts">{r.points}</span></li>)}</ol>
       <p className="quiet">Sealed before {clockTime(e.sealBy)}, opened {clockTime(e.opensAt)}. Told You So</p>
     </div>
-    <button className="plain" disabled={sharing.busy} onClick={share}>{sharing.busy ? "Drawing it" : "Share this as a picture"}</button>{sharing.note}
+    <h2 className="share-head">Show everyone</h2>
+    <Suspense fallback={null}><Share link={location.origin} text={`${e.question} It was ${answer}. ${mine?.stamp ? "Told you so." : "We all sealed our calls before anyone knew."}`}
+      scene={{ kind: "result", question: e.question, answer, rows: rows.map(({ id, ...r }) => r) }}>
+      <p>The picture has everyone's names and calls on it. The link goes to the front page, not to your room.</p></Share></Suspense>
   </section>;
 }
 

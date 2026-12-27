@@ -1,13 +1,13 @@
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Call } from "../shared/seal";
 import { cleanAnswer, fits, lowestConfidence, quadratic, tidy } from "../shared/settle";
 import { clockTime, keepMyCall, left, myCall, noteRoot, randomHex, say, serverNow, takeSeatFromLink, useNow, useSeat, type MyCall } from "./lib";
 import { Crier } from "./Crier";
 import { verdict } from "./lines";
-import { A, Count, Invite, Paper, useDoing, useOnce } from "./parts";
+import { A, Count, Paper, useDoing, useOnce } from "./parts";
 import { Race } from "./Race";
 import { Join } from "./Room";
 import * as sealer from "./sealer";
@@ -15,6 +15,8 @@ import { play } from "./sound";
 import { reportOpening } from "./sentry";
 import { Settling } from "./Settling";
 import { Speak } from "./Speak";
+
+const Invite = lazy(() => import("./Share").then((m) => ({ default: m.Invite })));
 
 export type View = NonNullable<FunctionReturnType<typeof api.looking.view>>;
 export type Opened = { ok: true; call: Call } | { ok: false };
@@ -118,7 +120,7 @@ function Table({ v, code, roomName, token }: { v: View; code: string; roomName: 
 
       {beacon && e.rule.how === "run" && lifted && <Race signature={beacon.signature} live={live} held={!cleared} onEnd={() => { if (!raced) setRaced(true); }} />}
       {beacon && raced && <Settling v={v} token={token} code={code} opened={opened} />}
-      {!beacon && v.seats.filter((s) => !s.house).length < 2 && v.you && <Invite code={code} big />}
+      {e.stage === "sealing" && !waiting && v.you && <section><h2>Get your friends in before it closes</h2><Suspense fallback={null}><Invite code={code} room={roomName} ask={{ id: e._id, question: e.question, by: clockTime(e.sealBy) }} /></Suspense></section>}
     </div>
   </main>;
 }

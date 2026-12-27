@@ -95,7 +95,7 @@ export function Home({ sample }: { sample: string | null }) {
           <button disabled={making.busy}>{making.busy ? "Making it" : "Start a room"}</button>
         </form>
         {making.note}
-        <p className="quiet">Nothing to install. Your seat is a secret kept in this browser.</p>
+        <p className="quiet">Up to 20 friends join by link. You get a picture to post, too. Your seat is a secret kept in this browser.</p>
       </div>
     </section>
     <footer className="foot"><p>Told You So</p><p>Sounds made with <a href="https://elevenlabs.io" target="_blank" rel="noreferrer">elevenlabs.io</a></p><p><a href="https://github.com/guglxni/told-you-so" target="_blank" rel="noreferrer">Source code</a></p></footer>

@@ -1,10 +1,12 @@
 import usePresence from "@convex-dev/presence/react";
 import { useMutation, useQuery } from "convex/react";
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { clockTime, keepMyName, keepSeat, left, myName, randomHex, say, takeSeatFromLink, useSeat, useNow, go } from "./lib";
-import { A, CopyButton, Invite, Lone, useDoing, useOnce } from "./parts";
+import { A, CopyButton, Lone, useDoing, useOnce } from "./parts";
+
+const Invite = lazy(() => import("./Share").then((m) => ({ default: m.Invite })));
 
 export function Join({ code, name: roomName }: { code: string; name: string }) {
   const join = useMutation(api.people.join);
@@ -45,6 +47,7 @@ export function Room({ code }: { code: string }) {
   if (room === null) return <main className="page narrow"><h1>There is no room at this link</h1><p>Ask your friend to send it again, or <A to="/">start your own</A>.</p></main>;
   if (!room.you && !room.isSample) return <Join code={code} name={room.name} />;
 
+  const alone = room.seats.filter((s) => !s.house).length < 2;
   const names = new Map(room.seats.map((s) => [s._id as string, s.name]));
   const table = [...room.seats].sort((a, b) => b.points / (b.scored || 1) - a.points / (a.scored || 1) || b.stamps - a.stamps);
   const status = (e: (typeof room.envelopes)[number]) =>
@@ -71,6 +74,7 @@ export function Room({ code }: { code: string }) {
         <ul className="tickets">{room.envelopes.map((e) => <li key={e._id} className={e.stage}>
           <A to={`/r/${code}/e/${e._id}`}><strong>{e.question}</strong><span>{status(e)}</span></A>
         </li>)}</ul>
+        {!room.isSample && <section className="block"><h2>{alone ? "Bring your friends" : "Invite more friends"}</h2><Suspense fallback={null}><Invite code={code} room={room.name} /></Suspense></section>}
       </section>
       <aside>
         <h2>The table</h2>
@@ -80,7 +84,7 @@ export function Room({ code }: { code: string }) {
             <td>{s.scored ? Math.round(s.points / s.scored) : "None yet"}</td><td>{s.scored}</td><td>{s.stamps}</td>
           </tr>)}</tbody></table>
         <p className="quiet">Points out of 100 for each settled call. Honest doubt beats a confident miss.</p>
-        {!room.isSample && <><h2>Bring your friends</h2><Invite code={code} />
+        {!room.isSample && <><h2>Your seat</h2>
           <p><CopyButton text={`${location.origin}/r/${code}#seat=${seat!.token}`}>Copy my own seat link</CopyButton></p>
           <p className="quiet">Your seat link moves your seat to another device. Whoever has it can seal and vote as you, so keep it to yourself.</p>
           {mine && (mine.some((s) => s.seatId === room.you) ? <p>This seat is in <A to="/me">your record</A>.</p>

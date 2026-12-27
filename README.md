@@ -22,6 +22,12 @@ Built for [Build Break](https://buildbreak.sh) on Convex.
 
 Points reward being right and being honest about how sure you were: saying 90% and being wrong costs more than saying 60% and being wrong.
 
+## Playing with friends
+
+Start a room and you get a link, a code to scan and a picture to send. Up to 20 people can join, each on their own phone or laptop, with no account. You see who is here, and every envelope opens on all your screens together.
+
+You can invite people to the room, or straight to one question before it closes. When it settles, share the result the same way: your phone's share menu, WhatsApp, X, or a picture sized for a story. Websites can't post to Instagram by themselves, so on a phone the button opens the share menu with the picture ready and the link copied, and on a laptop it saves the picture.
+
 ## What the proof covers
 
 | Claim | True? | Why |
@@ -63,7 +69,7 @@ Each partner switches on when its key is set. The app works with all of them off
 | AssemblyAI | Say your call instead of typing it. The sound goes from your browser to AssemblyAI, not to us | [`src/voice.ts`](src/voice.ts), [`convex/people.ts`](convex/people.ts) | Yes, on 28 December |
 | WorkOS | Sign in, if you want your record to follow you to another device | [`src/Account.tsx`](src/Account.tsx), [`convex/auth.config.ts`](convex/auth.config.ts) | Not yet |
 
-Open source it stands on: [tlock-js](https://github.com/drand/tlock-js) and [drand-client](https://github.com/drand/drand-client) for the sealing, React, Vite, noble-hashes, html-to-image, qrcode.react, Vitest, convex-test and Playwright. Fonts are Chubbo by Indian Type Foundry, loaded from [Fontshare](https://www.fontshare.com/fonts/chubbo), and Besley, Schibsted Grotesk, DM Mono and Kalam under the SIL Open Font License.
+Open source it stands on: [tlock-js](https://github.com/drand/tlock-js) and [drand-client](https://github.com/drand/drand-client) for the sealing, React, Vite, noble-hashes, qrcode.react, Vitest, convex-test and Playwright. Fonts are Chubbo by Indian Type Foundry, loaded from [Fontshare](https://www.fontshare.com/fonts/chubbo), and Besley, Schibsted Grotesk, DM Mono and Kalam under the SIL Open Font License.
 
 Sounds were made with [elevenlabs.io](https://elevenlabs.io). Their terms forbid sharing them as loose files, so they are in the live site but not in this repo, and a copy you build yourself is silent.
 

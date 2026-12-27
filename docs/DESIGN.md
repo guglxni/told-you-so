@@ -71,6 +71,7 @@ Chubbo is by Indian Type Foundry. Its licence allows use on a site but not a cop
 | `Night` | One evening told by scrolling, on the landing page | Forwards and backwards. Shown finished with reduced motion |
 | `Demo` | A note you seal for real for 15 seconds, beside what the server would get | Empty, sealed, opened, failed |
 | `Light` | Window light and leaf shadow behind the headline | Still with reduced motion, plain without WebGL |
+| `Share` | A picture of what you are sending, with ways to send it | Drawing it, ready, failed with the link still there |
 | Sound switch | A speaker in the header | On, off, and missing when the build has no sound track |
 | Lane | A marble on a track, name and place | Racing, finished |
 
@@ -144,8 +145,12 @@ Write short sentences. No em dashes. Say what happened and what to do next.
 | Beside the microphone (later) | Speech goes to AssemblyAI to become text. Type if you would rather keep it on your phone. |
 | One reader only | These are the words. You say what they mean. |
 
-## The share picture
+## Pictures people share
 
-`public/share.png` is what a link to the site shows. The picture people make themselves is this:
+`public/share.png` is what any link to the site shows. The rest are drawn in the browser by `src/picture.ts`, from the same envelope drawings the page uses, in two shapes: 1080 by 1920 for a story, 1200 by 675 for a post.
 
-The question, the answer, everyone's calls and points, on a card. It leaves the room with names on it, so say that beside the button.
+- **An invitation is sealed, by night.** The room or the question, one envelope, and a code to scan.
+- **A result is open, by day.** The question, the answer, everyone's calls and points, and the stamp if somebody earned it.
+- In a story, everything stays between 230 and 1,600 px, clear of Instagram's own buttons.
+- A result has names on it, so the panel says that beside the buttons. Its link goes to the front page, never to the room.
+- An invitation lets anyone with the link sit down, so the panel says that too.

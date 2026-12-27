@@ -148,7 +148,6 @@ Checked on npm on 26 December 2026. Each is the newest release that day. Pin the
 | `zod` | 4.6.7 | MIT. Shapes for what models return |
 | `motion` | 15.0.3 | MIT. The flaps lifting |
 | `qrcode.react` | 4.2.0 | ISC. Join by scanning |
-| `html-to-image` | 2.3.8 | MIT. The share picture. Install it, never clone it: the repo is over 500 MB |
 | `wavesurfer.js` | 8.1.6 | BSD-3-Clause. The voice note's waveform |
 
 The voice note is locked with Web Crypto (AES-GCM), which is built into the browser.

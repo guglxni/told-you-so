@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T22:37:29Z
+- **Last updated:** 2026-12-27T23:16:00Z
 
 ## Partner evidence
 
@@ -79,3 +79,5 @@ Added motion and sound that follow the game: wax when a call is sealed, a bell a
 The race now waits until the cards are out. Two separate browsers sealed, opened 6 ms apart, settled and checked on the new design. No text fell below the contrast rule on plain backgrounds, and nothing ran off the side at 1280, 375 or 320 px (`docs/DESIGN.md`, `e2e/two-screens.spec.ts`).
 
 Took down the Azure copy. Convex serves the site and runs the backend, so a second host added work and nothing else (`package.json`, `README.md`).
+
+Made it easy to bring friends. A room or a single question can be sent by link, code, WhatsApp, X, the phone's share menu or a picture sized for an Instagram story, and a settled result can be shared the same way. In a test three browsers sat at one table, and the codes inside the finished pictures scanned to the right room. The phone's share menu was tested with a stand-in, not on a real phone (`src/Share.tsx`, `src/picture.ts`).
