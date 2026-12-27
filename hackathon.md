@@ -3,23 +3,29 @@
 - **Project:** Told You So
 - **Event:** Build Break
 - **What it does:** Friends seal predictions that nobody can read early, the server included; at the chosen second every screen opens them together, and the answer is settled by evidence and the room.
-- **Live app:** not deployed
+- **Live app:** https://bright-aardvark-779.convex.site
 - **Repo:** https://github.com/guglxni/told-you-so
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://bright-aardvark-779.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter, @convex-dev/presence, @firecrawl/firecrawl-convex, @daytona/convex, @instabox-sh/convex
-- **Partner stack:** convex
+- **Partner stack:** convex, firecrawl, daytona, sentry
 - **Convex features:** schema, indexes, realtime queries, mutations, actions, scheduled functions, crons, HTTP actions, file storage, typed environment variables, components
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-26T02:04:00Z
+- **Last updated:** 2026-12-27T20:44:52Z
 
 ## Partner evidence
 
 - **Convex:** one transaction stores the public key and opens every screen, the scheduler closes and opens each envelope, live queries carry votes and evidence, and the site is served from the same deployment (`convex/schema.ts`, `convex/envelopes.ts`, `convex/opening.ts`, `convex/settling.ts`, `convex/convex.config.ts`)
 
-Daytona, Instabox, Firecrawl and Sentry are wired in and switch on with their keys (`convex/machines.ts`, `convex/pages.ts`, `convex/crons.ts`, `src/sentry.ts`). They have passed against stand-in servers only. Each joins the list above after its first run against the real service.
+- **Firecrawl:** reads the web page that settles a question and keeps the exact line and a picture, on when its key is set (`convex/pages.ts`, `convex/convex.config.ts`)
+
+- **Daytona:** runs the marble race on a throwaway machine, so the result does not come from our own server. On when its key is set (`convex/machines.ts`, `convex/convex.config.ts`)
+
+- **Sentry:** takes browser errors, how late each screen opened, and a check every five minutes for late envelopes, with names, questions and calls left out (`src/sentry.ts`, `convex/crons.ts`)
+
+Built, but not yet run against the real service, so not in the list above: Instabox as the second race machine (`convex/machines.ts`), AssemblyAI for speaking a call (`src/voice.ts`, `convex/people.ts`), WorkOS for keeping a seat (`convex/auth.config.ts`, `src/Account.tsx`), and Hedra for the town crier's clips (`scripts/crier.mjs`).
 
 ## Log
 
@@ -37,3 +43,18 @@ Two separate browsers sealed, opened within a tenth of a second of each other, s
 
 ### 2026-12-26 - 7b191ec
 Added the design docs, the maths behind the sealing and the points, rules for coding agents, and CI that runs the type check, the tests and the build on every push (`docs/`, `AGENTS.md`, `.github/workflows/ci.yml`).
+
+### 2026-12-27 - b39a35b
+First run on Convex Cloud, on a development deployment. Two separate browsers sealed, opened 3 ms apart, settled and checked, with drand's key fetched by Convex itself (`e2e/two-screens.spec.ts`).
+
+First run of Firecrawl against its real service, and it found two faults. A page that says "1,000 credits per month" could not answer a question asked in credits, and a quote joined from two sentences was thrown away whole. Now the question's own unit may follow a number, and only the sentence that passes the existing check is kept. After that, four live readings out of four counted (`shared/settle.ts`, `convex/pages.ts`, `tests/settle.test.ts`).
+
+Added a town crier who calls the opening and speaks up when the room was wrong or nobody saw it coming. He is a drawing with words for now. The script that gives him a voice and a moving face through Hedra is written and priced, and has not been run (`src/Crier.tsx`, `src/lines.ts`, `scripts/crier.mjs`).
+
+First run of Daytona against its real service. It refused our key, because the component called a newer API than the key was made for. With version 2 of the component the race ran on a real machine and printed the same winner as Convex (`convex/machines.ts`).
+
+First run of Sentry: a test error from the live site arrived, and so did a check-in for late envelopes from the development deployment (`src/sentry.ts`, `convex/crons.ts`).
+
+Built two more features that stay hidden until their keys are set. You can say your call out loud, and plain rules turn the words into an answer, a confidence and a reason for you to check. You can also sign in to keep a seat, see your record across rooms, and move the seat to another device (`shared/heard.ts`, `src/voice.ts`, `src/Speak.tsx`, `src/Me.tsx`, `convex/people.ts`).
+
+Put the app live on Convex, with a sample room. Two separate browsers sealed, opened together, settled and checked on the live site. 45 unit tests pass (`e2e/two-screens.spec.ts`, `tests/`).
