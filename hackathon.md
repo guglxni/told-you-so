@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T22:24:56Z
+- **Last updated:** 2026-12-27T22:37:29Z
 
 ## Partner evidence
 
@@ -77,3 +77,5 @@ Redrew the whole app and the landing page. Envelopes now have folds, wax and the
 Added motion and sound that follow the game: wax when a call is sealed, a bell and paper at the opening, marbles, and a stamp. It stays silent until you tap or press a key, and a switch turns it off. The sounds were made with ElevenLabs (`src/sound.ts`, `src/parts.tsx`, `scripts/sounds.sh`).
 
 The race now waits until the cards are out. Two separate browsers sealed, opened 6 ms apart, settled and checked on the new design. No text fell below the contrast rule on plain backgrounds, and nothing ran off the side at 1280, 375 or 320 px (`docs/DESIGN.md`, `e2e/two-screens.spec.ts`).
+
+Took down the Azure copy. Convex serves the site and runs the backend, so a second host added work and nothing else (`package.json`, `README.md`).

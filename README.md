@@ -8,7 +8,7 @@ Friends argue about what will happen, and afterwards everybody "knew it". Told Y
 
 ![Five opened envelopes with each friend's call, above a marble race under way](docs/shots/opening.png)
 
-**Live:** [the app, served by Convex](https://bright-aardvark-779.convex.site), with a second copy [on Azure](https://wonderful-mud-0d374f800.8.azurestaticapps.net). Both use the same Convex backend. Press **Try it in a minute**: seal a call on a marble race, and half a minute later it opens. No account, nothing to install.
+**Live:** [the app, served by Convex](https://bright-aardvark-779.convex.site). Press **Try it in a minute**: seal a call on a marble race, and half a minute later it opens. No account, nothing to install.
 
 Built for [Build Break](https://buildbreak.sh) on Convex.
 
@@ -49,7 +49,7 @@ No model ever sets an answer. Only [`convex/settling.ts`](convex/settling.ts) do
 
 ## Built with
 
-Convex does most of the work: live queries, transactions, scheduled functions, a cron, actions, an HTTP endpoint and file storage, plus the static hosting, presence and rate limiter components. Convex serves the site, and Azure Static Web Apps has a copy.
+Convex does most of the work: live queries, transactions, scheduled functions, a cron, actions, an HTTP endpoint and file storage, plus the static hosting, presence and rate limiter components.
 
 Each partner switches on when its key is set. The app works with all of them off.
 
@@ -118,7 +118,6 @@ Go live:
 ```bash
 npm run keys -- --prod   # once
 npm run deploy           # backend, and the site on Convex
-npm run deploy:azure     # the site on Azure, after `az login`
 npm run sample           # fills the sample room, once
 ```
 
