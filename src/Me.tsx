@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { go, keepSeat, randomHex, seatIn } from "./lib";
-import { A, useDoing } from "./parts";
+import { A, Lone, useDoing } from "./parts";
 
 /** Every seat you kept, on any device, and how you have done across all of them. */
 export function Me() {
@@ -10,7 +10,7 @@ export function Me() {
   const move = useMutation(api.people.moveSeat);
   const moving = useDoing();
   if (me === undefined) return <main className="page"><p className="quiet">Finding your record</p></main>;
-  if (me === null) return <main className="page narrow"><h1>Your record</h1><p>Sign in at the top of the page to see it. You don't need an account to play.</p></main>;
+  if (me === null) return <main className="page narrow"><h1>Your record</h1><p>Sign in at the top of the page to see it. You don't need an account to play.</p><Lone sealed /></main>;
   const calls = me.reduce((n, s) => n + s.scored, 0), points = me.reduce((n, s) => n + s.points, 0), stamps = me.reduce((n, s) => n + s.stamps, 0);
   return <main className="page narrow">
     <h1>Your record</h1>

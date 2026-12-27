@@ -63,7 +63,9 @@ Each partner switches on when its key is set. The app works with all of them off
 | AssemblyAI | Say your call instead of typing it. The sound goes from your browser to AssemblyAI, not to us | [`src/voice.ts`](src/voice.ts), [`convex/people.ts`](convex/people.ts) | Yes, on 28 December |
 | WorkOS | Sign in, if you want your record to follow you to another device | [`src/Account.tsx`](src/Account.tsx), [`convex/auth.config.ts`](convex/auth.config.ts) | Not yet |
 
-Open source it stands on: [tlock-js](https://github.com/drand/tlock-js) and [drand-client](https://github.com/drand/drand-client) for the sealing, React, Vite, noble-hashes, html-to-image, qrcode.react, Vitest, convex-test and Playwright. Fonts are Besley, Schibsted Grotesk and DM Mono, all under the SIL Open Font License.
+Open source it stands on: [tlock-js](https://github.com/drand/tlock-js) and [drand-client](https://github.com/drand/drand-client) for the sealing, React, Vite, noble-hashes, html-to-image, qrcode.react, Vitest, convex-test and Playwright. Fonts are Chubbo by Indian Type Foundry, loaded from [Fontshare](https://www.fontshare.com/fonts/chubbo), and Besley, Schibsted Grotesk, DM Mono and Kalam under the SIL Open Font License.
+
+Sounds were made with [elevenlabs.io](https://elevenlabs.io). Their terms forbid sharing them as loose files, so they are in the live site but not in this repo, and a copy you build yourself is silent.
 
 ## What was tested
 

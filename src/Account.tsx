@@ -7,7 +7,7 @@ import { A } from "./parts";
 function Buttons() {
   const { isLoading, user, signIn, signOut } = useAuth();
   if (isLoading) return null;
-  if (!user) return <button className="plain" onClick={() => void signIn({ state: { back: location.pathname } })}>Sign in to keep your record</button>;
+  if (!user) return <button className="plain" onClick={() => void signIn({ state: { back: location.pathname } })}>Sign in<span className="wide"> to keep your record</span></button>;
   return <><A to="/me">Your record</A><button className="plain" onClick={() => signOut({ returnTo: location.origin })}>Sign out</button></>;
 }
 

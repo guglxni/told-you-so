@@ -4,7 +4,7 @@ import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { clockTime, keepMyName, keepSeat, left, myName, randomHex, say, takeSeatFromLink, useSeat, useNow, go } from "./lib";
-import { A, CopyButton, Invite, useDoing, useOnce } from "./parts";
+import { A, CopyButton, Invite, Lone, useDoing, useOnce } from "./parts";
 
 export function Join({ code, name: roomName }: { code: string; name: string }) {
   const join = useMutation(api.people.join);
@@ -67,7 +67,7 @@ export function Room({ code }: { code: string }) {
     <div className="cols">
       <section>
         <h2 className="unseen">Envelopes</h2>
-        {room.envelopes.length === 0 && <p className="empty">Nothing on the table yet. Ask the first question, something you all disagree about.</p>}
+        {room.envelopes.length === 0 && <div className="empty"><Lone /><p>Nothing on the table yet. Ask the first question, something you all disagree about.</p></div>}
         <ul className="tickets">{room.envelopes.map((e) => <li key={e._id} className={e.stage}>
           <A to={`/r/${code}/e/${e._id}`}><strong>{e.question}</strong><span>{status(e)}</span></A>
         </li>)}</ul>

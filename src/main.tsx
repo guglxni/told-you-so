@@ -1,7 +1,9 @@
 import "@fontsource-variable/besley";
 import "@fontsource-variable/schibsted-grotesk";
 import "@fontsource/dm-mono/400.css";
+import "@fontsource/kalam/400.css";
 import "./styles.css";
+import "./home.css";
 import { ConvexProvider, ConvexReactClient, useQuery } from "convex/react";
 import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,7 +13,7 @@ import { Envelope } from "./Envelope";
 import { Home } from "./Home";
 import { go, sentence, usePath, useServerClock } from "./lib";
 import { Me } from "./Me";
-import { A } from "./parts";
+import { A, SoundSwitch } from "./parts";
 import { Room } from "./Room";
 import { report, startSentry } from "./sentry";
 
@@ -46,7 +48,7 @@ function App() {
     : <Room key={a} code={a} />;
   return <>
     <header className="top"><A to="/" className="brand">Told You So</A>
-      {start?.workosId && <Suspense fallback={null}><nav><Account clientId={start.workosId} client={client} /></nav></Suspense>}</header>
+      <nav>{start?.workosId && <Suspense fallback={null}><Account clientId={start.workosId} client={client} /></Suspense>}<SoundSwitch /></nav></header>
     <Catch at={path}><Suspense fallback={<main className="page"><p className="quiet">Loading</p></main>}>{screen}</Suspense></Catch>
   </>;
 }

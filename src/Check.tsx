@@ -4,7 +4,7 @@ import { api } from "../convex/_generated/api";
 import { inspect, type Proof } from "../shared/check";
 import { QUICKNET, openingTime } from "../shared/seal";
 import { notedRoot } from "./lib";
-import { CopyButton } from "./parts";
+import { Lone, CopyButton } from "./parts";
 
 const TRUTHS: [string, string, string][] = [
   ["We can't read a call early", "Yes", "Our server never holds the call or the key."],
@@ -31,7 +31,7 @@ export default function Check({ id }: { id: string }) {
   useEffect(() => { let live = true; setResult(null); if (proof) void inspect(proof).then((r) => { if (live) setResult(r); }); return () => { live = false; }; }, [proof]);
 
   if (found === undefined) return <main className="page"><p className="quiet">Fetching the proof</p></main>;
-  if (!found || !proof) return <main className="page narrow"><h1>Nothing to check yet</h1><p>An envelope can be checked once it has opened.</p></main>;
+  if (!found || !proof) return <main className="page narrow"><h1>Nothing to check yet</h1><p>An envelope can be checked once it has opened.</p><Lone sealed /></main>;
   return <main className="page narrow check">
     <h1>Check it yourself</h1>
     <p>Your browser just repeated every step for <b>{String(proof.terms[1])}</b> Nothing here takes our word for it.</p>

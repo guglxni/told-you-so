@@ -11,6 +11,7 @@ import { A, Count, Invite, Paper, useDoing, useOnce } from "./parts";
 import { Race } from "./Race";
 import { Join } from "./Room";
 import * as sealer from "./sealer";
+import { play } from "./sound";
 import { reportOpening } from "./sentry";
 import { Settling } from "./Settling";
 import { Speak } from "./Speak";
@@ -39,6 +40,8 @@ function Table({ v, code, roomName, token }: { v: View; code: string; roomName: 
   const live = useRef(!lifted).current;
   const [raced, setRaced] = useState(e.rule.how !== "run");
   const saw = useMutation(api.opening.saw);
+  const [cleared, setCleared] = useState(lifted); // the race waits until the cards are out, so only one thing moves at a time
+  useEffect(() => { if (!lifted || cleared) return; const t = setTimeout(() => setCleared(true), 1600); return () => clearTimeout(t); }, [lifted, cleared]);
 
   useEffect(() => { if (e.stage === "locked") sealer.warm(); }, [e.stage]);
 
@@ -47,7 +50,7 @@ function Table({ v, code, roomName, token }: { v: View; code: string; roomName: 
   // The moment itself: the key lands in one database update, and every screen lifts its flaps.
   useOnce(!!beacon && !lifted, () => {
     requestAnimationFrame(() => {
-      setLifted(true);
+      setLifted(true); play("bell");
       const lateMs = Math.round(serverNow() - e.opensAt);
       reportOpening(e.opensAt, lateMs);
       if (token) void saw({ token, id: e._id, lateMs }).catch(() => {});
@@ -73,15 +76,17 @@ function Table({ v, code, roomName, token }: { v: View; code: string; roomName: 
     right: !!o?.ok && tidy(o.call.answer) === tidy(e.answer!), toldYouSo: !!scoreOf.get(s._id)?.toldYouSo }))) : null;
   const youMayCall = !!v.you && !!token && e.stage === "sealing" && now < e.sealBy;
 
-  return <main className={`page envelope ${e.stage}`}>
+  const waiting = e.stage === "locked" || (e.stage === "sealing" && now >= e.sealBy); // the lights are down
+
+  return <main className={`page envelope ${waiting ? "locked" : e.stage}`}>
     <div className="question">
       <p className="crumb"><A to={`/r/${code}`}>{roomName}</A></p>
       <h1>{e.question}</h1>
       <p className="rule"><b>What decides it.</b> {e.rule.wording}
         {e.rule.how === "web" && <> Read from <a href={e.rule.source} target="_blank" rel="noreferrer noopener">{new URL(e.rule.source!).hostname}</a>.</>}</p>
       {e.stage === "sealing" && now < e.sealBy && <Count label="Sealing closes in" text={left(e.sealBy - now)} />}
-      {(e.stage === "locked" || (e.stage === "sealing" && now >= e.sealBy)) && (now < e.opensAt
-        ? <Count label="Locked. It opens in" text={left(e.opensAt - now)} />
+      {waiting && (now < e.opensAt
+        ? <Count label="Locked. It opens in" text={left(e.opensAt - now)} last={e.opensAt - now < 10_000} />
         : <div className="count" role="status"><p className="count-label">It is time</p><p className="count-wait">Waiting for the public key</p></div>)}
       {settled && <div className="answer" role="status"><p className="count-label">The answer</p><p className="count-time">{say(e.answer!, e.unit)}</p><p className="quiet">{e.why}</p></div>}
       {e.stage === "no_call" && <div className="answer"><p className="count-label">No answer</p><p>{e.why} Nobody scores.</p></div>}
@@ -104,14 +109,14 @@ function Table({ v, code, roomName, token }: { v: View; code: string; roomName: 
           note={s.house ? "Picks at random" : up ? changed : [mine ? "Sealed by you" : "Sealed", changed].filter(Boolean).join(". ")}>
           {!o ? null : o.ok ? <>
             <strong>{say(o.call.answer, e.unit)}{e.kind !== "number" && `, ${o.call.confidence}%`}</strong>
-            {o.call.because && <span>{o.call.because}</span>}
+            {o.call.because && <span className="hand">{o.call.because}</span>}
             {settled && got?.points !== undefined && <em className={tidy(o.call.answer) === tidy(e.answer!) ? "right" : "wrong"}>
               {e.kind !== "number" && (tidy(o.call.answer) === tidy(e.answer!) ? "Right. " : "Wrong. ")}{got.points} points</em>}
           </> : <span className="bad">We could not open {s.name}'s seal, so it does not count.</span>}
         </Paper>;
       })}</ul>
 
-      {beacon && e.rule.how === "run" && lifted && <Race signature={beacon.signature} live={live} onEnd={() => { if (!raced) setRaced(true); }} />}
+      {beacon && e.rule.how === "run" && lifted && <Race signature={beacon.signature} live={live} held={!cleared} onEnd={() => { if (!raced) setRaced(true); }} />}
       {beacon && raced && <Settling v={v} token={token} code={code} opened={opened} />}
       {!beacon && v.seats.filter((s) => !s.house).length < 2 && v.you && <Invite code={code} big />}
     </div>

@@ -1,10 +1,12 @@
 # Design
 
-How it looks, moves and speaks. The styles are in `src/styles.css`, and this file says why they are that way and what to keep to when you add a screen. Values here were read from the app on 26 December 2026.
+How it looks, moves and speaks. The styles are in `src/styles.css`, with the landing page in `src/home.css`, and this file says why they are that way and what to keep to when you add a screen. Values here were read from the app on 28 December 2026.
 
 ## The idea
 
 **Manila envelopes on a pale blue-grey table, seen from above.** Real edges, a fold you can see, and one wax stamp in one strong blue. The table is quiet so that the paper stands out.
+
+The inside of every envelope has the blue print that real ones carry to stop people reading through the paper. It appears where something is hidden: inside an envelope, around the locked text, and behind the invitation at the foot of the landing page.
 
 No padlocks, no chains or blocks, no glowing gradients, no confetti. The envelope says "sealed" without any of them.
 
@@ -20,32 +22,32 @@ Contrast worked out against WCAG 2.1. Normal text needs 4.5. Large text, icons a
 | `--soft` | `#4a5270` | Second-level text | 5.4 on the table, 7.5 on a card |
 | `--card` | `#fdfcf8` | Cards, fields, evidence | |
 | `--manila` | `#e3bd80` | The envelope, and questions still sealed | |
-| `--manila-deep` | `#cf9f5a` | Its flap | |
-| `--manila-lip` | `#edcd99` | Its folds | |
 | `--seal` | `#2136c9` | The wax, the main button, links, "told you so" | 6.1 on the table, 8.4 on a card, 8.6 under white |
-| `--seal-deep` | `#17269a` | The wax's edge, a button under the pointer | |
+| `--seal-deep` | `#17269a` | A button under the pointer | |
+| `--link` | the seal blue, or `#b4c0ff` in the evening | Links, quiet buttons, the focus ring | |
+| `--edge` | `#69718c` | The edge of fields and answers | 3.4 on the table, 4.7 on a card |
 | `--bad` | `#a3231b` | Something failed | 5.3 on the table, 7.3 on a card |
 
 - **Blue means "yours to press" or "it counts".** Don't use it for decoration.
 - **Red is only for something that failed.** A wrong call isn't a failure, so it stays in `--soft` with the word "Wrong".
 - **Right and wrong always have words,** never colour alone.
-- One theme. A dark-mode switch would add work and nothing else.
-
-**One thing to fix:** the edge of fields and answer buttons is `#8e99b8`, which has 2.0 against the table and 2.8 against the card. Change it to `#69718c` (3.4 and 4.7).
+- **Day and evening.** The table is light, and it goes dark (`#171e3b`) while an envelope is locked. The lights come up when it opens. Paper stays lit in both, so cards set their own colours. It follows the game, not the device.
 
 ## Type
 
 | Role | Face | Size |
 |---|---|---|
-| Countdown, the answer | Besley 680 | 48 to 80 px |
-| Home headline | Besley 640 | 34 to 60 px |
-| Question, page title | Besley 640, line height 1.14 | 28 to 44 px |
-| Names of answers, card heads | Besley 620 to 660 | 18 to 22 px |
+| Landing headline | Chubbo 700, line height 1 | 44 to 84 px |
+| Countdown, the answer | Chubbo 700, tabular numbers | 52 to 96 px |
+| Section heads on the landing page | Chubbo 700 | 30 to 52 px |
+| Question, page title | Chubbo 700, line height 1.08 | 28 to 44 px |
+| Names of answers, card heads | Chubbo 700 | 18 to 24 px |
 | Everything else | Schibsted Grotesk 400 and 600, line height 1.5 | 17 px |
 | Quiet notes | Schibsted Grotesk | 14 to 15 px, never less |
+| What a friend wrote | Kalam 400, and nothing else uses it | 15 to 32 px |
 | Fingerprints and printed output, and nothing else | DM Mono | 13 px |
 
-All three come from Fontsource 6.0.0 under the SIL Open Font License 1.1. Sentence case everywhere, with no all-capital labels.
+Chubbo is by Indian Type Foundry. Its licence allows use on a site but not a copy in a public repo, so it loads from Fontshare, with Besley standing in if that fails. The others come from Fontsource under the SIL Open Font License 1.1. Sentence case everywhere, with no all-capital labels.
 
 ## Space and shape
 
@@ -66,28 +68,45 @@ All three come from Fontsource 6.0.0 under the SIL Open Font License 1.1. Senten
 | Quiet button | Blue underlined text | |
 | Slider | From the lowest confidence to 100, with both outcomes under it | |
 | Reading | Who read it, the value, the quote, the picture or the output | Counted, struck through with the reason, still running |
+| `Night` | One evening told by scrolling, on the landing page | Forwards and backwards. Shown finished with reduced motion |
+| `Demo` | A note you seal for real for 15 seconds, beside what the server would get | Empty, sealed, opened, failed |
+| `Light` | Window light and leaf shadow behind the headline | Still with reduced motion, plain without WebGL |
+| Sound switch | A speaker in the header | On, off, and missing when the build has no sound track |
 | Lane | A marble on a track, name and place | Racing, finished |
 
 Build new screens from these. Add a new part only when none fits.
 
 **The slider should start at the lowest value.** On the race it now starts at 40%, where the honest answer is 17%, and people leave sliders where they find them.
 
-## The one moving moment
+## Motion
 
-Only the opening moves. Everything else stays still.
+**Something moves because you did something, or because an envelope opened.** One thing at a time, in the order it would happen on a real table.
 
 | When | What |
 |---|---|
-| 0 ms | The wax fades and every flap lifts together, in 600 ms |
-| 500 ms on | The cards slide out one after another, 220 ms apart, 450 ms each |
+| Somebody seals | The envelope drops onto the table in 400 ms, then the wax is pressed into it |
+| Last 10 seconds | The time beats once a second |
+| 0 ms | The wax breaks and every flap lifts together, in 600 ms. The lights come up |
+| 500 ms on | The cards slide out one after another, 220 ms apart |
+| 1,600 ms | The race starts, for 5.5 seconds. The winner hops |
 | Once settled | The stamp lands, in 280 ms |
 
 - The order is the same on every screen, because it comes from the order people sat down.
 - Seals are opened during the flaps, in the worker. If a card isn't ready, its envelope waits and the others go on.
 - Somebody who arrives more than 15 seconds late sees it already open.
-- **Reduced motion:** nothing moves. Test it.
+- **On the landing page,** the envelopes land, the wax is pressed and the name is written. Further down, scrolling runs the evening, brings two printouts together to compare, and draws the invitation out of its envelope. Those two need scroll timelines, and without them everything is simply in place.
+- Coming in uses `--out`, moving across uses `--move`. Nothing grows from zero, and pressing a button takes it to 97%.
+- **Reduced motion:** nothing moves or changes size. Colours may still fade. Test it.
 
-The race is the second exception. It runs for 5.5 seconds.
+## Sound
+
+Wax when a call is sealed, a bell and paper when envelopes open, marbles while they roll, a thud for the stamp.
+
+- Browsers allow no sound before a tap or a key. Somebody who only scrolls hears nothing, and the race that starts by itself on the landing page is silent.
+- A page that loads already open stays quiet.
+- The speaker in the header turns it all off, and the browser remembers.
+- No sound carries anything the words don't.
+- The sounds were made with ElevenLabs, whose terms forbid sharing them as loose files. `scripts/sounds.sh` mixes them into one track, which stays out of the repo and is built into the site.
 
 ## Access
 
@@ -126,5 +145,7 @@ Write short sentences. No em dashes. Say what happened and what to do next.
 | One reader only | These are the words. You say what they mean. |
 
 ## The share picture
+
+`public/share.png` is what a link to the site shows. The picture people make themselves is this:
 
 The question, the answer, everyone's calls and points, on a card. It leaves the room with names on it, so say that beside the button.

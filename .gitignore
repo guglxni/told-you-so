@@ -9,3 +9,6 @@ playwright-report
 e2e/shots
 *.log
 .DS_Store
+
+# Made with ElevenLabs, whose terms forbid sharing sounds as loose files. See scripts/sounds.sh.
+src/sounds

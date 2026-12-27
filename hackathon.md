@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T22:06:22Z
+- **Last updated:** 2026-12-27T22:24:56Z
 
 ## Partner evidence
 
@@ -70,3 +70,10 @@ Put the site on Azure Static Web Apps as well, with Convex still the whole backe
 Connected sign-in to a WorkOS staging environment. The sign-in page opens from both live addresses. Nobody has signed in all the way yet (`convex/auth.config.ts`, `src/Account.tsx`).
 
 Switched spoken calls on for the live app. One call on each live address filled in the right answer and confidence, and no words reached our server. A colon after the answer was left in the reason, so that is fixed and tested (`shared/heard.ts`, `tests/heard.test.ts`).
+
+### 2026-12-28 - new look
+Redrew the whole app and the landing page. Envelopes now have folds, wax and the blue print real ones have inside, and the room goes dark while an envelope is locked. The landing page tells one evening as you scroll, shows two real printouts of the same race, and lets you seal a line for 15 seconds with the app's own code. In a test that line never left the browser (`src/Home.tsx`, `src/Night.tsx`, `src/Demo.tsx`, `src/Light.tsx`, `src/home.css`, `src/styles.css`).
+
+Added motion and sound that follow the game: wax when a call is sealed, a bell and paper at the opening, marbles, and a stamp. It stays silent until you tap or press a key, and a switch turns it off. The sounds were made with ElevenLabs (`src/sound.ts`, `src/parts.tsx`, `scripts/sounds.sh`).
+
+The race now waits until the cards are out. Two separate browsers sealed, opened 6 ms apart, settled and checked on the new design. No text fell below the contrast rule on plain backgrounds, and nothing ran off the side at 1280, 375 or 320 px (`docs/DESIGN.md`, `e2e/two-screens.spec.ts`).

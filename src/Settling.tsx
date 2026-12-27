@@ -80,7 +80,7 @@ function Result({ v, opened }: { v: View; opened: Record<string, Opened> }) {
   if (!rows.length) return null;
   const share = () => sharing.run(async () => {
     const { toBlob } = await import("html-to-image");
-    const blob = await toBlob(card.current!, { pixelRatio: 2, backgroundColor: "#d3d9e6" });
+    const blob = await toBlob(card.current!, { pixelRatio: 2, backgroundColor: "#fdfcf8" });
     if (!blob) throw new Error("This browser could not make the picture. Take a screenshot instead.");
     const file = new File([blob], "told-you-so.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }).catch(() => {}); return; }
