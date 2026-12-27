@@ -83,7 +83,8 @@ On 28 December 2026:
 
 - 45 unit tests.
 - On the development deployment, Daytona ran the race on a real throwaway machine and printed the same winner as Convex.
-- On the live site, the full run in two separate browsers. They opened within a millisecond of each other. Sentry received a test error from it, and the check for late envelopes from the development deployment.
+- Firecrawl read the same four questions on the live site. Three counted. The fourth pointed at the wrong sentence, so the check refused it and the friends decided.
+- On the live site, the full run in two separate browsers. They opened within a millisecond of each other. Daytona ran the race there too. Sentry received a test error from it, and the check for late envelopes from the development deployment.
 
 ## Run it
 

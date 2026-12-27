@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T20:44:52Z
+- **Last updated:** 2026-12-27T20:47:20Z
 
 ## Partner evidence
 
@@ -58,3 +58,5 @@ First run of Sentry: a test error from the live site arrived, and so did a check
 Built two more features that stay hidden until their keys are set. You can say your call out loud, and plain rules turn the words into an answer, a confidence and a reason for you to check. You can also sign in to keep a seat, see your record across rooms, and move the seat to another device (`shared/heard.ts`, `src/voice.ts`, `src/Speak.tsx`, `src/Me.tsx`, `convex/people.ts`).
 
 Put the app live on Convex, with a sample room. Two separate browsers sealed, opened together, settled and checked on the live site. 45 unit tests pass (`e2e/two-screens.spec.ts`, `tests/`).
+
+Switched Firecrawl and Daytona on for the live site and ran both there. Daytona printed the same winner as Convex. Firecrawl's readings counted for three questions out of four. For the fourth it pointed at the wrong sentence, so the check refused it and the friends' votes decided.
