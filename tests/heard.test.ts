@@ -14,6 +14,7 @@ test("a spoken choice needs exactly one option", () => {
   const q = { kind: "choice" as const, options: ["Fern", "Coral", "Whatever is open"] };
   expect(heard("Fern, twenty five percent, always green", q)).toEqual({ answer: "Fern", confidence: 25, because: "Always green" });
   expect(heard("Known, 90% sure, it has never let me down.", q)).toEqual({ answer: undefined, confidence: 90, because: "Known, it has never let me down." }); // misheard: you pick
+  expect(heard("Fern: 90% sure. It has never let me down.", q)).toEqual({ answer: "Fern", confidence: 90, because: "It has never let me down." });
   expect(heard("Not Fern, Coral", q).answer).toBeUndefined();
   expect(heard("Fernando picked it", q).answer).toBeUndefined();
   expect(heard("whatever is open", q).answer).toBe("Whatever is open");

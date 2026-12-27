@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T21:01:31Z
+- **Last updated:** 2026-12-27T21:03:50Z
 
 ## Partner evidence
 
@@ -68,3 +68,5 @@ First run of AssemblyAI against its real service, on the development deployment.
 Put the site on Azure Static Web Apps as well, with Convex still the whole backend. The two-browser run passed there, and Sentry received a test error from it (`scripts/azure.mjs`, `public/staticwebapp.config.json`).
 
 Connected sign-in to a WorkOS staging environment. The sign-in page opens from both live addresses. Nobody has signed in all the way yet (`convex/auth.config.ts`, `src/Account.tsx`).
+
+Switched spoken calls on for the live app. One call on each live address filled in the right answer and confidence, and no words reached our server. A colon after the answer was left in the reason, so that is fixed and tested (`shared/heard.ts`, `tests/heard.test.ts`).
