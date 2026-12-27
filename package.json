@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "keys": "node scripts/keys.mjs",
     "deploy": "static-hosting deploy",
+    "deploy:azure": "node scripts/azure.mjs",
     "sample": "convex run --prod practice:fill",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

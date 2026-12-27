@@ -14,7 +14,8 @@ Built for Build Break on Convex, React and Vite. Read [docs/INDEX.md](docs/INDEX
 | `npm run typecheck` | Must pass before every commit |
 | `npm run e2e` | Two real browsers. Needs both of the above running |
 | `npm run embed` | After any change to `runners/race.py` |
-| `npm run deploy` | Puts it live. Ask first |
+| `npm run deploy` | Puts it live on Convex. Ask first |
+| `npm run deploy:azure` | Puts the site live on Azure. Ask first |
 
 ## Never break these
 

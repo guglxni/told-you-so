@@ -3,9 +3,9 @@
 - **Project:** Told You So
 - **Event:** Build Break
 - **What it does:** Friends seal predictions that nobody can read early, the server included; at the chosen second every screen opens them together, and the answer is settled by evidence and the room.
-- **Live app:** https://bright-aardvark-779.convex.site
+- **Live app:** https://wonderful-mud-0d374f800.8.azurestaticapps.net
 - **Repo:** https://github.com/guglxni/told-you-so
-- **Frontend:** Convex static hosting
+- **Frontend:** Other
 - **Convex deployment:** https://bright-aardvark-779.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter, @convex-dev/presence, @firecrawl/firecrawl-convex, @daytona/convex, @instabox-sh/convex
 - **Partner stack:** convex, firecrawl, daytona, assemblyai, sentry
@@ -13,11 +13,11 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T20:48:37Z
+- **Last updated:** 2026-12-27T21:01:31Z
 
 ## Partner evidence
 
-- **Convex:** one transaction stores the public key and opens every screen, the scheduler closes and opens each envelope, live queries carry votes and evidence, and the site is served from the same deployment (`convex/schema.ts`, `convex/envelopes.ts`, `convex/opening.ts`, `convex/settling.ts`, `convex/convex.config.ts`)
+- **Convex:** one transaction stores the public key and opens every screen, the scheduler closes and opens each envelope, live queries carry votes and evidence, and the same deployment serves a copy of the site (`convex/schema.ts`, `convex/envelopes.ts`, `convex/opening.ts`, `convex/settling.ts`, `convex/convex.config.ts`)
 
 - **Firecrawl:** reads the web page that settles a question and keeps the exact line and a picture, on when its key is set (`convex/pages.ts`, `convex/convex.config.ts`)
 
@@ -64,3 +64,7 @@ Put the app live on Convex, with a sample room. Two separate browsers sealed, op
 Switched Firecrawl and Daytona on for the live site and ran both there. Daytona printed the same winner as Convex. Firecrawl's readings counted for three questions out of four. For the fourth it pointed at the wrong sentence, so the check refused it and the friends' votes decided.
 
 First run of AssemblyAI against its real service, on the development deployment. Four calls, spoken by computer voices into a browser's microphone, filled in the form. Every confidence was right, and three answers of four. One "Fern" was heard as "known", so the answer stayed empty to pick by hand. None of the words were sent to our server (`src/voice.ts`, `shared/heard.ts`, `tests/heard.test.ts`).
+
+Put the site on Azure Static Web Apps as well, with Convex still the whole backend. The two-browser run passed there, and Sentry received a test error from it (`scripts/azure.mjs`, `public/staticwebapp.config.json`).
+
+Connected sign-in to a WorkOS staging environment. The sign-in page opens from both live addresses. Nobody has signed in all the way yet (`convex/auth.config.ts`, `src/Account.tsx`).
