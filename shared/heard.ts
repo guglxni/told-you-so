@@ -35,6 +35,6 @@ export function heard(spoken: string, q: { kind: "yesno" | "number" | "choice"; 
   }
   const lead = said && new RegExp(`^${escape(said)}(?![\\p{L}\\p{N}])`, "iu");
   if (lead) rest = rest.replace(lead, "");
-  rest = rest.replace(/^[\s,.;]*(?:(?:because|cause|and)\b)?[\s,.;]*/i, "").replace(/\s*,(?:\s*,)+/g, ",").replace(/[\s,;]+$/, "");
+  rest = rest.replace(/^[\s,.;]*(?:(?:because|cause|and)\b)?[\s,.;]*/i, "").replace(/\s*,(?:\s*,)+/g, ",").replace(/\s+/g, " ").replace(/[\s,;]+$/, "");
   return { answer, confidence, because: (rest.charAt(0).toUpperCase() + rest.slice(1)).slice(0, 200) };
 }

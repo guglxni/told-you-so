@@ -60,7 +60,7 @@ Each partner switches on when its key is set. The app works with all of them off
 | Firecrawl | Reads the page that settles a question, with quote and picture | [`convex/pages.ts`](convex/pages.ts) | Yes, on 27 December |
 | Hedra | The town crier's voice and face, in clips made ahead of time | [`src/Crier.tsx`](src/Crier.tsx), [`scripts/crier.mjs`](scripts/crier.mjs) | Not yet, the clips aren't made |
 | Sentry | Late openings, browser errors, how late each screen opened. Never questions, names or calls | [`convex/crons.ts`](convex/crons.ts), [`src/sentry.ts`](src/sentry.ts) | Yes, on 28 December |
-| AssemblyAI | Say your call instead of typing it. The sound goes from your browser to AssemblyAI, not to us | [`src/voice.ts`](src/voice.ts), [`convex/people.ts`](convex/people.ts) | Not yet |
+| AssemblyAI | Say your call instead of typing it. The sound goes from your browser to AssemblyAI, not to us | [`src/voice.ts`](src/voice.ts), [`convex/people.ts`](convex/people.ts) | Yes, on 28 December |
 | WorkOS | Sign in, if you want your record to follow you to another device | [`src/Account.tsx`](src/Account.tsx), [`convex/auth.config.ts`](convex/auth.config.ts) | Not yet |
 
 Open source it stands on: [tlock-js](https://github.com/drand/tlock-js) and [drand-client](https://github.com/drand/drand-client) for the sealing, React, Vite, noble-hashes, html-to-image, qrcode.react, Vitest, convex-test and Playwright. Fonts are Besley, Schibsted Grotesk and DM Mono, all under the SIL Open Font License.
@@ -72,7 +72,7 @@ On 26 December 2026, on Convex's own open source backend running locally, not ye
 - 37 unit tests, using real drand signatures.
 - One full run in two separate browsers against the site as Convex serves it: both sealed, neither call left its browser in readable form, both opened within a tenth of a second of each other, the race settled, and changing one letter broke the check. Both browsers were on one computer. That computer could not reach drand, so a stand-in relay passed on drand's real signature a few seconds late.
 - The four partners against stand-in servers written from their packages' source. The race program really ran twice and both outputs matched.
-- Not tested yet: a real phone, and Instabox, Hedra, AssemblyAI and WorkOS with real accounts.
+- Not tested yet: a real phone, and Instabox, Hedra and WorkOS with real accounts.
 
 On 27 December 2026, on a Convex Cloud development deployment that fetched drand's real key itself:
 
@@ -83,6 +83,7 @@ On 28 December 2026:
 
 - 45 unit tests.
 - On the development deployment, Daytona ran the race on a real throwaway machine and printed the same winner as Convex.
+- On the development deployment, AssemblyAI heard four spoken calls, played from computer voices into a browser's microphone. All four confidences and three of the four answers were right. It heard one "Fern" as "known", which left the answer empty to pick by hand.
 - Firecrawl read the same four questions on the live site. Three counted. The fourth pointed at the wrong sentence, so the check refused it and the friends decided.
 - On the live site, the full run in two separate browsers. They opened within a millisecond of each other. Daytona ran the race there too. Sentry received a test error from it, and the check for late envelopes from the development deployment.
 

@@ -8,12 +8,12 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://bright-aardvark-779.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter, @convex-dev/presence, @firecrawl/firecrawl-convex, @daytona/convex, @instabox-sh/convex
-- **Partner stack:** convex, firecrawl, daytona, sentry
+- **Partner stack:** convex, firecrawl, daytona, assemblyai, sentry
 - **Convex features:** schema, indexes, realtime queries, mutations, actions, scheduled functions, crons, HTTP actions, file storage, typed environment variables, components
 - **Auth:** none
-- **AI models:** none
+- **AI models:** assemblyai-stt-3-7-realtime-agent
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T20:47:20Z
+- **Last updated:** 2026-12-27T20:48:37Z
 
 ## Partner evidence
 
@@ -23,9 +23,11 @@
 
 - **Daytona:** runs the marble race on a throwaway machine, so the result does not come from our own server. On when its key is set (`convex/machines.ts`, `convex/convex.config.ts`)
 
+- **AssemblyAI:** turns a spoken call into text in your browser, on when its key is set. The sound goes straight from the browser on a one-minute pass, and our server never gets the words (`src/voice.ts`, `convex/people.ts`, `shared/heard.ts`)
+
 - **Sentry:** takes browser errors, how late each screen opened, and a check every five minutes for late envelopes, with names, questions and calls left out (`src/sentry.ts`, `convex/crons.ts`)
 
-Built, but not yet run against the real service, so not in the list above: Instabox as the second race machine (`convex/machines.ts`), AssemblyAI for speaking a call (`src/voice.ts`, `convex/people.ts`), WorkOS for keeping a seat (`convex/auth.config.ts`, `src/Account.tsx`), and Hedra for the town crier's clips (`scripts/crier.mjs`).
+Built, but not yet run against the real service, so not in the list above: Instabox as the second race machine (`convex/machines.ts`), WorkOS for keeping a seat (`convex/auth.config.ts`, `src/Account.tsx`), and Hedra for the town crier's clips (`scripts/crier.mjs`).
 
 ## Log
 
@@ -60,3 +62,5 @@ Built two more features that stay hidden until their keys are set. You can say y
 Put the app live on Convex, with a sample room. Two separate browsers sealed, opened together, settled and checked on the live site. 45 unit tests pass (`e2e/two-screens.spec.ts`, `tests/`).
 
 Switched Firecrawl and Daytona on for the live site and ran both there. Daytona printed the same winner as Convex. Firecrawl's readings counted for three questions out of four. For the fourth it pointed at the wrong sentence, so the check refused it and the friends' votes decided.
+
+First run of AssemblyAI against its real service, on the development deployment. Four calls, spoken by computer voices into a browser's microphone, filled in the form. Every confidence was right, and three answers of four. One "Fern" was heard as "known", so the answer stayed empty to pick by hand. None of the words were sent to our server (`src/voice.ts`, `shared/heard.ts`, `tests/heard.test.ts`).

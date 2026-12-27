@@ -14,7 +14,7 @@ What each Build Break partner does here, with its limits, its traps, and what is
 | Firecrawl | Reads the settling page, keeps the quote and picture | 1 | `pages.ts` | `FIRECRAWL_API_KEY` |
 | Sentry | Says when an envelope opened late, and by how much | 1 | `crons.ts`, `src/sentry.ts` | `SENTRY_DSN` |
 | Entire | Records how the app was built | 2, not in the first entry | `.entire/settings.json` | sign-in |
-| AssemblyAI | Say your call instead of typing it | 1, waiting for its key | `people.ts`, `src/voice.ts`, `shared/heard.ts` | `ASSEMBLYAI_API_KEY` |
+| AssemblyAI | Say your call instead of typing it | 1 | `people.ts`, `src/voice.ts`, `shared/heard.ts` | `ASSEMBLYAI_API_KEY` |
 | Mastra | Question coach and page reader, with scored tests | 2 | `referee.ts` | none |
 | Photon | "It's open" by WhatsApp, iMessage or Telegram | 2 | `talk.ts`, `http.ts` | `PHOTON_PROJECT_ID`, `PHOTON_API_KEY`, `PHOTON_WEBHOOK_SECRET` |
 | Anchor Browser | Second reader, for pages that need clicks | 2 | `readers.ts` | `ANCHORBROWSER_API_KEY` |
@@ -122,7 +122,7 @@ Only release 1 is in the code. A partner is claimed in `hackathon.md` only once 
 
 **An honest note:** it helps the entry and does nothing for players. List it under build tools.
 
-## AssemblyAI · release 1, waiting for its key
+## AssemblyAI · release 1
 
 **Built:** live speech to text, the answer options as key terms, and short-lived passes. Plain rules in `shared/heard.ts` turn the words into an answer, a confidence and a reason, and you check them before you seal. **Not built:** everything else in this table.
 
