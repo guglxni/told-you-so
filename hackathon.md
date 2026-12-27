@@ -3,9 +3,9 @@
 - **Project:** Told You So
 - **Event:** Build Break
 - **What it does:** Friends seal predictions that nobody can read early, the server included; at the chosen second every screen opens them together, and the answer is settled by evidence and the room.
-- **Live app:** https://wonderful-mud-0d374f800.8.azurestaticapps.net
+- **Live app:** https://bright-aardvark-779.convex.site
 - **Repo:** https://github.com/guglxni/told-you-so
-- **Frontend:** Other
+- **Frontend:** Convex static hosting
 - **Convex deployment:** https://bright-aardvark-779.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter, @convex-dev/presence, @firecrawl/firecrawl-convex, @daytona/convex, @instabox-sh/convex
 - **Partner stack:** convex, firecrawl, daytona, assemblyai, sentry
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T21:03:50Z
+- **Last updated:** 2026-12-27T22:06:22Z
 
 ## Partner evidence
 
