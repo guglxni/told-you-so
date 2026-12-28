@@ -45,9 +45,9 @@ Every screen is used on a phone first. Waiting, opening and result also need a w
 
 ### Home
 
-One line of explanation and three ways in: **Try it in a minute**, **Open the sample room**, **Start a room**.
+One line of explanation and three ways in: **Start a race**, **Open the sample room**, **Start a room**.
 
-- **First visit:** "Try it in a minute" is the main button, with one field for your name.
+- **First visit:** "Start a race" is the main button, with one field for your name.
 - **Returning:** your rooms are listed.
 
 ### Room
@@ -115,7 +115,7 @@ Anyone with the link can open it, once the envelope is open. The names and calls
 
 ### Practice race
 
-Six lanes, six marbles. Thirty seconds to seal, eight more until it opens, then the race. Three house players pick at random, so a visitor alone still sees four envelopes open. The printed outputs are shown below: "Both printouts are the same, byte for byte."
+Six lanes, six marbles. Whoever starts it picks the time to seal, one minute unless they change it, then eight seconds until it opens, then the race. Three house players pick at random, so a visitor alone still sees four envelopes open. The printed outputs are shown below: "Both printouts are the same, byte for byte."
 
 Someone alone gets their own seat and a QR code to join from a phone, so they can see two screens open.
 

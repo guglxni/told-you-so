@@ -91,4 +91,4 @@ A slow clock must never stop the opening itself. The signature is the proof that
 
 - quicknet makes 28,800 rounds a day.
 - An opening time on a whole minute lands exactly on a round.
-- `sealBy` must be at least 10 seconds ahead and `opensAt` at least 5 seconds after `sealBy`. The practice race gives 30 seconds to seal and opens at 38. Any opening time moves to the second its round is published, at most 3 seconds later.
+- `sealBy` must be at least 10 seconds ahead and `opensAt` at least 5 seconds after `sealBy`. Whoever starts a practice race picks 30 seconds to an hour to seal, and it opens 8 seconds after that. Any opening time moves to the second its round is published, at most 3 seconds later.

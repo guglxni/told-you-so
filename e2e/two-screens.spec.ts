@@ -25,7 +25,8 @@ test("two browsers seal, open together, settle and check", async ({ browser, bas
 
   await laptop.goto("/");
   await laptop.getByLabel("Your name").first().fill("Asha");
-  await laptop.getByRole("button", { name: "Try it in a minute" }).click();
+  await laptop.getByLabel("Time to seal").selectOption("30 seconds");
+  await laptop.getByRole("button", { name: "Start a race" }).click();
   await expect(laptop.getByRole("heading", { name: "What's your call?" })).toBeVisible();
   const address = new URL(laptop.url()).pathname;
   console.log("envelope", address);

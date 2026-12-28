@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent
 - **Started:** 2026-12-26T02:03:03Z
-- **Last updated:** 2026-12-27T23:16:00Z
+- **Last updated:** 2026-12-28T00:46:52Z
 
 ## Partner evidence
 
@@ -81,3 +81,5 @@ The race now waits until the cards are out. Two separate browsers sealed, opened
 Took down the Azure copy. Convex serves the site and runs the backend, so a second host added work and nothing else (`package.json`, `README.md`).
 
 Made it easy to bring friends. A room or a single question can be sent by link, code, WhatsApp, X, the phone's share menu or a picture sized for an Instagram story, and a settled result can be shared the same way. In a test three browsers sat at one table, and the codes inside the finished pictures scanned to the right room. The phone's share menu was tested with a stand-in, not on a real phone (`src/Share.tsx`, `src/picture.ts`).
+
+Whoever starts a race now picks how long everyone has to seal, from 30 seconds to 30 minutes, and a question can use any number of minutes. Result pictures failed in Safari, which refuses to save a canvas painted with an SVG pattern, so the pattern is now drawn to a small canvas first. "Keep this seat" was only on the room page, so it is now on a settled result and on your record too (`src/Seat.tsx`, `src/picture.ts`, `convex/practice.ts`, `tests/flow.test.ts`).

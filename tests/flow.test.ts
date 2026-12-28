@@ -163,6 +163,15 @@ test("someone who had a seat but never sealed can't settle it for the others", a
   await expect(t.mutation(api.settling.vote, { token: "t-ben", id, answer: "no" })).rejects.toThrow(/who sealed/);
   expect(await t.mutation(api.settling.vote, { token: "t-asha", id, answer: "yes" })).toBe("settled");
 });
+test("whoever starts a race picks how long everyone has to seal", async () => {
+  const t = fresh(), token = "t-judge".padEnd(32, "x"), begin = (code: string, seconds?: number) => t.mutation(api.practice.begin, { code, name: "Judge", token: code + token, seconds });
+  const now = OPENS - 900_000; vi.setSystemTime(now);
+  const times = async (id: Awaited<ReturnType<typeof begin>>) => { const e = (await t.run((ctx) => ctx.db.get("envelopes", id)))!; return [e.sealBy - now, e.opensAt - e.sealBy]; };
+  const [seal, gap] = await times(await begin("practice0003", 300));
+  expect(seal / 1000).toBeCloseTo(300, 0); expect(gap).toBeGreaterThanOrEqual(8_000); expect(gap).toBeLessThanOrEqual(11_000);
+  expect((await times(await begin("practice0004")))[0] / 1000).toBeCloseTo(30, 0);
+  for (const bad of [5, 45.5, 4000]) await expect(begin("practice0005", bad)).rejects.toThrow(/30 seconds and an hour/);
+});
 test("an honest one-in-six guess at the race is a call, and a lower number is not", async () => {
   const t = fresh();
   vi.setSystemTime(OPENS - 38_000);

@@ -55,6 +55,9 @@ export const noteRoot = (id: string, root: string) => { if (!notedRoot(id)) writ
 export const myName = () => read("tys:name", "");
 export const keepMyName = (name: string) => write("tys:name", name);
 
+export const mySealTime = () => read("tys:sealtime", 60);
+export const keepSealTime = (seconds: number) => write("tys:sealtime", seconds);
+
 // ---- the server's clock
 let skew = 0; // server minus this browser
 export const serverNow = () => Date.now() + skew;

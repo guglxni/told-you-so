@@ -4,6 +4,7 @@ import { Suspense, lazy, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { clockTime, keepMyName, keepSeat, left, myName, randomHex, say, takeSeatFromLink, useSeat, useNow, go } from "./lib";
+import { KeepSeat, useSealTime } from "./Seat";
 import { A, CopyButton, Lone, useDoing, useOnce } from "./parts";
 
 const Invite = lazy(() => import("./Share").then((m) => ({ default: m.Invite })));
@@ -39,8 +40,7 @@ export function Room({ code }: { code: string }) {
   const room = useQuery(api.people.room, { code, token: seat?.token });
   const now = useNow(1000);
   const again = useMutation(api.practice.again);
-  const racing = useDoing(), keeping = useDoing();
-  const mine = useQuery(api.people.me), keep = useMutation(api.people.keep);
+  const racing = useDoing(), time = useSealTime();
   useOnce(!!room && !!seat && seat.roomName !== room.name, () => keepSeat({ ...seat!, roomName: room!.name }));
 
   if (room === undefined) return <main className="page"><p className="quiet">Finding the room</p></main>;
@@ -62,9 +62,9 @@ export function Room({ code }: { code: string }) {
         {room.isSample ? <p>Made-up friends, real seals. These went through the same sealing, public key and scoring as any room.</p>
           : <Here roomId={room._id} token={seat!.token} names={names} />}</div>
       {!room.isSample && <p className="acts"><A className="button" to={`/r/${code}/ask`}>Ask something</A>
-        {room.seats.some((s) => s.house) && <button className="plain" disabled={racing.busy} onClick={() => racing.run(async () => {
-          go(`/r/${code}/e/${await again({ token: seat!.token, roomId: room._id })}`);
-        })}>Race again</button>}</p>}
+        {room.seats.some((s) => s.house) && <>{time.pick}<button className="plain" disabled={racing.busy} onClick={() => racing.run(async () => {
+          go(`/r/${code}/e/${await again({ token: seat!.token, roomId: room._id, seconds: time.seconds })}`);
+        })}>Race again</button></>}</p>}
       {racing.note}
     </div>
     <div className="cols">
@@ -87,9 +87,7 @@ export function Room({ code }: { code: string }) {
         {!room.isSample && <><h2>Your seat</h2>
           <p><CopyButton text={`${location.origin}/r/${code}#seat=${seat!.token}`}>Copy my own seat link</CopyButton></p>
           <p className="quiet">Your seat link moves your seat to another device. Whoever has it can seal and vote as you, so keep it to yourself.</p>
-          {mine && (mine.some((s) => s.seatId === room.you) ? <p>This seat is in <A to="/me">your record</A>.</p>
-            : <p><button className="plain" disabled={keeping.busy} onClick={() => keeping.run(() => keep({ token: seat!.token, roomId: room._id }))}>Keep this seat in my record</button></p>)}
-          {keeping.note}</>}
+          <KeepSeat code={code} /></>}
       </aside>
     </div>
   </main>;

@@ -128,7 +128,7 @@ Ids inside a seal (`envelopeId`, `seatId`) are what stops one person copying ano
 
 | Function | Kind | Who calls it | Does |
 |---|---|---|---|
-| `practice.begin`, `again` | mutation | Browser | A room, your seat, three house players and a race that opens in 38 seconds |
+| `practice.begin`, `again` | mutation | Browser | A room, your seat, three house players and a race that opens 8 seconds after the time to seal its starter picked |
 | `people.createRoom`, `join`, `room`, `clock` | mixed | Browser | Rooms, seats, the table, the server's time |
 | `people.me`, `keep`, `moveSeat` | query, mutation | Browser, signed in | Your seats across rooms, tying one to your account, moving it to a new device |
 | `people.listen` | action | Browser, with a seat, before closing | A one-minute pass, so the browser sends its sound straight to AssemblyAI |

@@ -11,7 +11,7 @@ Done means the test passes, the screen was opened at 375 px and 1280 px, and `ha
 | A1 | Let anyone make a room and get a link, with no account | 1 | `people.ts` | `e2e/two-screens.spec.ts`: two new browsers take a seat with only a name |
 | A2 | Take yes or no, a choice of up to 8, and a number with a unit | 1 | `envelopes.ts` | To write: 9 options and 1 option are refused. The check is in `create` |
 | A3 | Fix the times, the rule and the wording when the envelope is made, and offer no way to change them | 1 | `envelopes.ts` | `seal.test.ts`: "root is order independent and covers terms". To write: no public mutation changes them |
-| A4 | Offer a practice race that seals for 30 seconds, opens and settles by itself | 1 | `practice.ts`, `machines.ts` | `flow.test.ts`: "the practice race", `race.test.ts`, and `e2e` from start to settled |
+| A4 | Offer a practice race that seals for as long as its starter picks, from 30 seconds, opens and settles by itself | 1 | `practice.ts`, `machines.ts` | `flow.test.ts`: "the practice race", `race.test.ts`, and `e2e` from start to settled |
 | A5 | Turn a vague claim into a checkable question with a source. The asker approves it | 2 | `referee.ts` | To write: 30 saved claims, scored |
 | A6 | Refuse a question whose answer changes by the minute, unless the source shows a dated value | 2 | `referee.ts` | Part of the 30 claims |
 | A7 | Refuse questions about a private person's health, love life or death, and anything with money at stake | 2 | `referee.ts` | Part of the 30 claims. In R1, one line of house rules on the form |

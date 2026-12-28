@@ -8,6 +8,7 @@ import { Light } from "./Light";
 import { Night } from "./Night";
 import { A, Paper, useDoing } from "./parts";
 import { Race } from "./Race";
+import { useSealTime } from "./Seat";
 
 export function Home({ sample }: { sample: string | null }) {
   const [name, setName] = useState(myName());
@@ -15,12 +16,13 @@ export function Home({ sample }: { sample: string | null }) {
   const begin = useMutation(api.practice.begin);
   const createRoom = useMutation(api.people.createRoom);
   const practice = useDoing(), making = useDoing();
+  const time = useSealTime();
   const rooms = mySeats().slice(0, 6);
 
   const tryIt = () => practice.run(async () => {
     const seat = { code: newCode(), token: randomHex(32), roomName: "Practice table" };
     const who = name.trim() || "You";
-    const id = await begin({ code: seat.code, token: seat.token, name: who });
+    const id = await begin({ code: seat.code, token: seat.token, name: who, seconds: time.seconds });
     keepMyName(name.trim()); keepSeat(seat);
     go(`/r/${seat.code}/e/${id}`);
   });
@@ -43,7 +45,8 @@ export function Home({ sample }: { sample: string | null }) {
         <p>Seal a prediction with your friends. Every envelope opens at the same second, and the record shows who was right.</p>
         <form className="try" onSubmit={(e) => { e.preventDefault(); void tryIt(); }}>
           <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} autoComplete="given-name" placeholder="It goes on your envelope" /></label>
-          <button disabled={practice.busy}>{practice.busy ? "Laying the table" : "Try it in a minute"}</button>
+          {time.pick}
+          <button disabled={practice.busy}>{practice.busy ? "Laying the table" : "Start a race"}</button>
         </form>
         {practice.note}
         <p className="quiet">You call a marble race. No account needed.{sample && <> Or <A to={`/r/${sample}`}>open the sample room</A>.</>}</p>

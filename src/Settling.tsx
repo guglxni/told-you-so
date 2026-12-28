@@ -4,6 +4,7 @@ import { api } from "../convex/_generated/api";
 import type { Opened, View } from "./Envelope";
 import { clockTime, go, say, serverNow } from "./lib";
 import { useDoing } from "./parts";
+import { KeepSeat, useSealTime } from "./Seat";
 
 const Share = lazy(() => import("./Share").then((m) => ({ default: m.Share })));
 
@@ -44,6 +45,7 @@ export function Settling({ v, token, code, opened }: { v: View; token?: string; 
     </section>}
     <Vote v={v} token={token} />
     {e.stage === "settled" && <Result v={v} opened={opened} />}
+    {token && e.stage === "settled" && <KeepSeat code={code} />}
     {token && e.rule.how === "run" && e.stage === "settled" && <Again v={v} token={token} code={code} />}
   </>;
 }
@@ -97,7 +99,7 @@ function Result({ v, opened }: { v: View; opened: Record<string, Opened> }) {
 }
 
 function Again({ v, token, code }: { v: View; token: string; code: string }) {
-  const again = useMutation(api.practice.again), racing = useDoing();
+  const again = useMutation(api.practice.again), racing = useDoing(), time = useSealTime();
   if (!v.seats.some((s) => s.house)) return null;
-  return <p><button disabled={racing.busy} onClick={() => racing.run(async () => { go(`/r/${code}/e/${await again({ token, roomId: v.envelope.roomId })}`); })}>Race again</button>{racing.note}</p>;
+  return <div className="acts">{time.pick}<button disabled={racing.busy} onClick={() => racing.run(async () => { go(`/r/${code}/e/${await again({ token, roomId: v.envelope.roomId, seconds: time.seconds })}`); })}>Race again</button>{racing.note}</div>;
 }

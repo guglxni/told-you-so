@@ -8,7 +8,7 @@ Friends argue about what will happen, and afterwards everybody "knew it". Told Y
 
 ![Five opened envelopes with each friend's call, above a marble race under way](docs/shots/opening.png)
 
-**Live:** [the app, served by Convex](https://bright-aardvark-779.convex.site). Press **Try it in a minute**: seal a call on a marble race, and half a minute later it opens. No account, nothing to install.
+**Live:** [the app, served by Convex](https://bright-aardvark-779.convex.site). Press **Start a race**: pick how long everyone has to seal, make your call on a marble race, and watch it open. No account, nothing to install.
 
 Built for [Build Break](https://buildbreak.sh) on Convex.
 

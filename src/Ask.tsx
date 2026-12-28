@@ -10,7 +10,7 @@ const at = (days: number, hour: number) => { const d = new Date(serverNow()); d.
 const next = (hour: number) => (at(0, hour) > serverNow() + 10 * MIN ? at(0, hour) : at(1, hour));
 
 const WHEN = [
-  { key: "now", label: "In 3 minutes", times: () => [serverNow() + 2.5 * MIN, serverNow() + 3 * MIN] },
+  { key: "now", label: "In a few minutes", times: () => [serverNow() + 3 * MIN, serverNow() + 3 * MIN + 10_000] },
   { key: "hour", label: "In an hour", times: () => [serverNow() + 55 * MIN, serverNow() + 60 * MIN] },
   { key: "nine", label: "At 9 PM", times: () => [next(21) - 5 * MIN, next(21)] },
   { key: "midnight", label: "At midnight", times: () => [at(1, 0) - 5 * MIN, at(1, 0)] },
@@ -32,6 +32,7 @@ export function Ask({ code, readsPages }: { code: string; readsPages: boolean })
   const [yes, setYes] = useState("");
   const [no, setNo] = useState("");
   const [when, setWhen] = useState<(typeof WHEN)[number]["key"]>("now");
+  const [minutes, setMinutes] = useState("3");
   const [own, setOwn] = useState(() => { const [s, o] = WHEN[4].times(); return { sealBy: local(s), opensAt: local(o) }; });
   const [settle, setSettle] = useState("");
 
@@ -39,7 +40,7 @@ export function Ask({ code, readsPages }: { code: string; readsPages: boolean })
   if (!room?.you || !seat) return <main className="page narrow"><h1>You need a seat to ask</h1><p><A to={`/r/${code}`}>Go to the room</A></p></main>;
 
   const submit = () => asking.run(async () => {
-    const [sealBy, opensAt] = when === "own" ? [new Date(own.sealBy).getTime(), new Date(own.opensAt).getTime()] : WHEN.find((w) => w.key === when)!.times();
+    const [sealBy, opensAt] = when === "own" ? [new Date(own.sealBy).getTime(), new Date(own.opensAt).getTime()] : when === "now" ? [serverNow() + Number(minutes) * MIN, serverNow() + Number(minutes) * MIN + 10_000] : WHEN.find((w) => w.key === when)!.times();
     const settleAt = settle ? new Date(settle).getTime() : opensAt;
     const words = (t: string) => t.split(",").map((x) => x.trim()).filter(Boolean);
     const outcomes = how === "web" && kind === "yesno" && words(yes).length && words(no).length
@@ -84,7 +85,8 @@ export function Ask({ code, readsPages }: { code: string; readsPages: boolean })
         {when === "own" ? <div className="row">
           <label>Sealing closes<input type="datetime-local" value={own.sealBy} onChange={(e) => setOwn({ ...own, sealBy: e.target.value })} required /></label>
           <label>Opens<input type="datetime-local" value={own.opensAt} onChange={(e) => setOwn({ ...own, opensAt: e.target.value })} required /></label>
-        </div> : <p className="quiet">Sealing closes {clockTime(WHEN.find((w) => w.key === when)!.times()[0])}.</p>}
+        </div> : when === "now" ? <><label className="after">Minutes to seal<input type="number" inputMode="numeric" min={1} max={720} step={1} value={minutes} onChange={(e) => setMinutes(e.target.value)} required /></label>
+          <p className="quiet">It opens ten seconds after sealing closes.</p></> : <p className="quiet">Sealing closes {clockTime(WHEN.find((w) => w.key === when)!.times()[0])}.</p>}
       </fieldset>
       <label>Settle it later than that<input type="datetime-local" value={settle} onChange={(e) => setSettle(e.target.value)} /></label>
       <p className="quiet">Leave this empty if you will know the answer as soon as it opens.</p>

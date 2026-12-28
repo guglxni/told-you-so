@@ -53,7 +53,9 @@ async function sealed(c: C, x: number, y: number, w: number, turn: number, words
 
 /** The pocket of an open envelope, drawn over the bottom of the card. The card is drawn first, by the caller. */
 async function behind(c: C, x: number, y: number, w: number) {
-  const tint = await drawing("tint", 24, 16), print = c.createPattern(tint, "repeat")!; print.setTransform(new DOMMatrix().scale(1.6));
+  const tint = await drawing("tint", 24, 16), cell = document.createElement("canvas"); cell.width = 24; cell.height = 16;
+  cell.getContext("2d")!.drawImage(tint, 0, 0, 24, 16); // Safari won't save a canvas painted with a pattern made straight from an SVG
+  const print = c.createPattern(cell, "repeat")!; print.setTransform(new DOMMatrix().scale(1.6));
   c.save(); shade(c, 50, 24, .35); c.fillStyle = "#c9d1ef"; c.fillRect(x, y, w, w * .3); c.restore();
   c.fillStyle = print; c.fillRect(x, y, w, w * .3);
 }
@@ -85,7 +87,8 @@ export async function draw(scene: Scene, shape: Shape, code: HTMLCanvasElement |
     c.fillStyle = "#4a5270"; write(c, scene.link.replace(/^https?:\/\//, "").replace(/\/e\/.*/, ""), tx, y + 14, room, plain, tall ? 28 : 18, 1);
   } else {
     c.fillStyle = "#d3d9e6"; c.fillRect(0, 0, W, H);
-    c.save(); c.filter = "blur(26px)"; c.fillStyle = "rgb(247 240 224 / .75)"; for (const i of [0, 1, 2]) { const x = W * (.1 + i * .34); c.beginPath(); c.moveTo(x, 0); c.lineTo(x + W * .28, 0); c.lineTo(x + W * .28 - H * .35, H * .8); c.lineTo(x - H * .35, H * .8); c.fill(); } c.restore();
+    c.save(); c.shadowColor = "rgb(247 240 224 / .75)"; c.shadowBlur = 52; c.shadowOffsetX = W * 3; c.fillStyle = "#000"; // soft light, drawn as a shadow because Safari has no canvas blur
+    for (const i of [0, 1, 2]) { const x = W * (.1 + i * .34 - 3); c.beginPath(); c.moveTo(x, 0); c.lineTo(x + W * .28, 0); c.lineTo(x + W * .28 - H * .35, H * .8); c.lineTo(x - H * .35, H * .8); c.fill(); } c.restore();
     c.fillStyle = "#1a2036"; c.font = heavy(tall ? 46 : 34); c.fillText("Told You So", edge, tall ? 268 : 70);
     const most = tall ? 8 : 4, rows = scene.rows.slice(0, most), w = tall ? W - edge * 2 : W - edge * 2, inset = tall ? 28 : 28;
     const top = tall ? 340 : 104, pocket = tall ? 1320 : H - 150, x = edge;
@@ -93,7 +96,7 @@ export async function draw(scene: Scene, shape: Shape, code: HTMLCanvasElement |
     c.save(); shade(c, 22, 4, .25); c.fillStyle = "#fdfcf8"; c.fillRect(x + inset, top, w - inset * 2, pocket - top + (tall ? 165 : 110)); c.restore();
     const l = x + inset + (tall ? 48 : 40), r = x + w - inset - (tall ? 48 : 40); c.fillStyle = "#1a2036";
     let y: number, from = l;
-    if (tall) { y = write(c, scene.question, l, top + 56, r - l, heavy, 50, 3); y = write(c, scene.answer, l, y + 12, r - l, heavy, 150, 1) + 24; }
+    if (tall) { y = write(c, scene.question, l, top + 84, r - l, heavy, 50, 3); y = write(c, scene.answer, l, y + 12, r - l, heavy, 150, 1) + 24; }
     else { write(c, scene.answer, l, write(c, scene.question, l, top + 40, (r - l) * .4, heavy, 34, 4) + 10, (r - l) * .4, heavy, 100, 2); from = l + (r - l) * .46; y = top + 30; }
     const step = Math.min(tall ? 128 : 78, (pocket - y - (tall ? 40 : 24)) / (rows.length + (scene.rows.length > most ? 1 : 0)));
     for (const row of rows) {
@@ -104,9 +107,10 @@ export async function draw(scene: Scene, shape: Shape, code: HTMLCanvasElement |
     }
     if (scene.rows.length > most) { c.fillStyle = "#4a5270"; c.font = plain(tall ? 32 : 22); c.fillText(`and ${scene.rows.length - most} more`, from, y + step * .6); }
     const front = await drawing("front", 900, 600), deep = tall ? 280 : 190; c.save(); shade(c, 10, -3, .2); c.drawImage(front, x, pocket, w, deep); c.restore();
-    if (scene.rows.some((s) => s.stamp)) stamp(c, x + w + (tall ? 20 : 14), top - (tall ? 44 : 34), tall ? 56 : 36);
+    if (scene.rows.some((s) => s.stamp)) stamp(c, x + w + (tall ? 20 : 14), top - (tall ? 62 : 40), tall ? 56 : 36);
     if (tall) { c.textAlign = "center"; c.fillStyle = "#3a2c12"; c.font = `400 46px ${HAND}`; c.fillText(host, W / 2, pocket + deep - 36, w - 80); }
-    else { c.textAlign = "right"; c.fillStyle = "#4a5270"; c.font = plain(22); c.fillText(host, W - edge, 68); }
+    else { c.font = heavy(34); const x2 = edge + c.measureText("Told You So").width + 24; c.fillStyle = "#4a5270"; c.font = plain(22); c.fillText(host, x2, 69); }
   }
-  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("This browser could not make the picture. Take a screenshot instead."))), "image/png"));
+  const failed = new Error("This browser could not make the picture. Take a screenshot, or copy the link.");
+  return new Promise((ok, no) => { try { canvas.toBlob((b) => (b ? ok(b) : no(failed)), "image/png"); } catch { no(failed); } });
 }

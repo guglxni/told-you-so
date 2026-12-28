@@ -7,14 +7,18 @@ import { sealCall } from "../shared/seal";
 import { book, keepSeal } from "./envelopes";
 import { limits, openRoom, seatFor, seatsIn } from "./people";
 
-const SEAL_MS = 30_000, OPEN_MS = 38_000;
+const LOCK_MS = 8_000; // from closing to opening
+const sealMs = (seconds = 30) => {
+  if (!Number.isInteger(seconds) || seconds < 30 || seconds > 3600) throw new Error("Pick between 30 seconds and an hour to seal.");
+  return seconds * 1000;
+};
 const HOUSE = ["The Coin", "The Dice", "The 8 Ball"];
 
-async function bookRace(ctx: MutationCtx, roomId: Id<"rooms">, seatId: Id<"seats">) {
-  const now = Date.now();
+async function bookRace(ctx: MutationCtx, roomId: Id<"rooms">, seatId: Id<"seats">, seconds?: number) {
+  const sealBy = Date.now() + sealMs(seconds), opensAt = sealBy + LOCK_MS;
   const id = await book(ctx, roomId, seatId, {
-    question: "Six marbles race. Which one wins?", kind: "choice", options: MARBLES, sealBy: now + SEAL_MS, opensAt: now + OPEN_MS,
-    rule: { how: "run", source: "runners/race.py", settleAt: now + OPEN_MS,
+    question: "Six marbles race. Which one wins?", kind: "choice", options: MARBLES, sealBy, opensAt,
+    rule: { how: "run", source: "runners/race.py", settleAt: opensAt,
       wording: "The winner that runners/race.py prints when the public key that opens this envelope is its seed." },
   });
   await ctx.scheduler.runAfter(0, internal.practice.houseSeals, { id });
@@ -28,23 +32,23 @@ async function seatHouse(ctx: MutationCtx, roomId: Id<"rooms">) {
 
 /** "Try it in a minute": a room, your seat, three house players and a race. */
 export const begin = mutation({
-  args: { code: v.string(), name: v.string(), token: v.string() },
+  args: { code: v.string(), name: v.string(), token: v.string(), seconds: v.optional(v.number()) },
   returns: v.id("envelopes"),
-  handler: async (ctx, a) => {
+  handler: async (ctx, { seconds, ...a }) => {
     await limits.limit(ctx, "practice", { throws: true });
     const { roomId, seatId } = await openRoom(ctx, { ...a, roomName: "Practice table" });
     await seatHouse(ctx, roomId);
-    return await bookRace(ctx, roomId, seatId);
+    return await bookRace(ctx, roomId, seatId, seconds);
   },
 });
 
 export const again = mutation({
-  args: { token: v.string(), roomId: v.id("rooms") },
+  args: { token: v.string(), roomId: v.id("rooms"), seconds: v.optional(v.number()) },
   returns: v.id("envelopes"),
-  handler: async (ctx, { token, roomId }) => {
+  handler: async (ctx, { token, roomId, seconds }) => {
     const seat = await seatFor(ctx, token, roomId);
     await limits.limit(ctx, "practice", { throws: true });
-    return await bookRace(ctx, roomId, seat._id);
+    return await bookRace(ctx, roomId, seat._id, seconds);
   },
 });
 
